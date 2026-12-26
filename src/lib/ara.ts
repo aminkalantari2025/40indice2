@@ -2,6 +2,7 @@
 // Tehran neighborhood layers, reference distributions and the core-40 registry.
 import data from '../data/ara-tehran.json'
 import core from '../data/ara-core40.json'
+import citiesData from '../data/ara-cities.json'
 import type { Area } from './indicators'
 
 export interface AraLayerMeta {
@@ -108,7 +109,37 @@ export interface AraCoreRecord {
   'آستانه/هدف': string
 }
 
+export interface AraCityNeighborhood {
+  id: string
+  name: string
+  aliases: string[]
+  region: number | null
+  areaKm2: number | null
+  perimeterKm: number | null
+  centroid: [number, number] | null
+  source: string
+  confidence: string
+  proxy: boolean
+  note: string
+}
+
+export interface AraCityBlock {
+  city: string
+  source: string
+  count: number
+  neighborhoods: AraCityNeighborhood[]
+}
+
+export interface AraCitiesData {
+  version: string
+  builtAt: string
+  cities: Record<string, AraCityBlock>
+  provinceHealth: Record<string, { code: string; population: number; categories: Record<string, { withinMin: number; withinSharePct: number; medianRangeMin: number; medianSharePct: number }> }>
+  provincePopulation: Record<string, Record<string, number>>
+}
+
 export const ARA = data as unknown as AraData
+export const ARA_CITIES = citiesData as unknown as AraCitiesData
 export const ARA_CORE: AraCoreRecord[] = (core as unknown as { records: AraCoreRecord[] }).records
 export const ARA_CORE_BY_CODE: Record<string, AraCoreRecord> = Object.fromEntries(
   ARA_CORE.map((record) => [record['کد'], record]),
@@ -190,3 +221,38 @@ export function araIndicator(code: string, neighborhood: AraNeighborhood | null)
 }
 
 export const ARA_INDICATOR_CODES = ['H1', 'H3', 'E4'] as const
+
+const PROVINCE_EN: Record<string, string> = {
+  'تهران': 'Tehran', 'البرز': 'Alborz', 'قم': 'Qom', 'قزوین': 'Qazvin', 'مرکزی': 'Markazi',
+  'زنجان': 'Zanjan', 'سمنان': 'Semnan', 'یزد': 'Yazd', 'اصفهان': 'Isfahan', 'فارس': 'Fars',
+  'بوشهر': 'Bushehr', 'هرمزگان': 'Hormozgan', 'سیستانوبلوچستان': 'Sistan and Baluchestan',
+  'کرمان': 'Kerman', 'خراسانجنوبی': 'South Khorasan', 'خراسانرضوی': 'Razavi Khorasan',
+  'خراسانشمالی': 'North Khorasan', 'گلستان': 'Golestan', 'مازندران': 'Mazandaran',
+  'گیلان': 'Gilan', 'اردبیل': 'Ardabil', 'اذربایجانشرقی': 'East Azerbaijan', 'اذربایجانغربی': 'West Azerbaijan',
+  'کردستان': 'Kurdistan', 'کرمانشاه': 'Kermanshah', 'ایلام': 'Ilam', 'لرستان': 'Lorestan',
+  'خوزستان': 'Khuzestan', 'چهارمحالوبختیاری': 'Chaharmahal and Bakhtiari', 'کهگیلویهوبویراحمد': 'Kohgiluyeh and Boyer-Ahmad',
+  'همدان': 'Hamadan',
+}
+
+/** City-level ARA geometry for Karaj and Khomein neighborhoods. */
+export function araCityFor(area: Pick<Area, 'city' | 'name'>): AraCityNeighborhood | null {
+  const block = ARA_CITIES.cities[area.city]
+  if (!block) return null
+  const key = normalizeAraName(area.name)
+  return block.neighborhoods.find((item) => normalizeAraName(item.name) === key || item.aliases.some((alias) => normalizeAraName(alias) === key)) ?? null
+}
+
+export function araProvinceHealth(province: string | undefined) {
+  if (!province) return null
+  const key = PROVINCE_EN[normalizeAraName(province)]
+  return key ? (ARA_CITIES.provinceHealth[key] ?? null) : null
+}
+
+export function araProvincePopulation(province: string | undefined): Record<string, number> | null {
+  if (!province) return null
+  const key = normalizeAraName(province)
+  for (const [name, years] of Object.entries(ARA_CITIES.provincePopulation)) {
+    if (normalizeAraName(name) === key) return years
+  }
+  return null
+}

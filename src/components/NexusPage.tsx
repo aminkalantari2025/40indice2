@@ -1,22 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Activity, AlertTriangle, ArrowRight, Brain, Database, Layers, Network } from 'lucide-react'
+import {
+  Activity, AlertTriangle, ArrowRight, BookOpen, Brain, ClipboardList, Database, Layers, Network, ShieldCheck,
+} from 'lucide-react'
 import { SearchPanel, capital } from './SearchPanel'
 import { NexusCard } from './NexusCard'
 import { ProcessTimeline } from './ProcessTimeline'
 import { NetworkPanel } from './NetworkPanel'
 import { AraPanel } from './AraPanel'
+import { CausalInterventionPanel } from './CausalInterventionPanel'
+import { MemoryPanel } from './MemoryPanel'
+import { SurveyPanel } from './SurveyPanel'
 import { initial, surroundings } from '../lib/initial'
 import { listDistricts } from '../lib/atlas.functions'
 import { number, reportFor, type Area, type Findings, type Point } from '../lib/indicators'
-import { computeNexus } from '../lib/nexus/bridge'
+import { runNexusCycle } from '../lib/nexus/agents'
+import type { NexusOptions } from '../lib/nexus/bridge'
 import { analyzeNetwork, type NeighborPoint } from '../lib/nexus/network'
 import { useNexusSave } from '../lib/nexus/useNexusSave'
+import { useCityReference, useNexusMemory, useNexusSurvey } from '../lib/nexus/useNexusData'
 import { CAPITALS } from '../lib/nexus/config'
 
 const tabs = [
   { label: 'کارت تصمیم', icon: Activity },
   { label: 'چرخهٔ اجرا', icon: Brain },
+  { label: 'علّی و مداخله', icon: ShieldCheck },
+  { label: 'حافظه و یادگیری', icon: BookOpen },
+  { label: 'پیمایش', icon: ClipboardList },
   { label: 'گلوگاه‌ها و داده', icon: AlertTriangle },
   { label: 'شبکه و GIS', icon: Network },
   { label: 'دادهٔ آرا', icon: Layers },
@@ -27,9 +37,19 @@ export function NexusPage() {
   const [findings] = useState<Findings>({})
   const [tab, setTab] = useState(0)
   const [neighbors, setNeighbors] = useState<NeighborPoint[]>([])
-  const rows = reportFor(area, findings)
-  useNexusSave(area, rows, findings)
-  const result = useMemo(() => computeNexus(area, rows), [area, rows])
+  const rows = useMemo(() => reportFor(area, findings), [area, findings])
+  const geographyId = area.id ? String(area.id) : null
+  const cityId = area.geography?.cityId ?? area.context?.id ?? initial.geography?.cityId ?? null
+  const { reference } = useCityReference(cityId)
+  const { runs, lessons, priorRun } = useNexusMemory(geographyId)
+  const survey = useNexusSurvey(geographyId)
+  const options = useMemo<NexusOptions>(
+    () => ({ survey: survey.scores, reference, memory: lessons, priorRun }),
+    [survey.scores, reference, lessons, priorRun],
+  )
+  useNexusSave(area, rows, findings, options)
+  const cycle = useMemo(() => runNexusCycle(area, rows, options), [area, rows, options])
+  const result = cycle.result
   const network = useMemo(() => analyzeNetwork(area, neighbors), [area, neighbors])
 
   useEffect(() => {
@@ -38,12 +58,12 @@ export function NexusPage() {
       setNeighbors(surroundings.map((n) => ({ id: n.id, name: n.name, point: n.point as Point })))
       return
     }
-    const cityId = area.geography?.cityId
-    if (!cityId) {
+    const areaCityId = area.geography?.cityId
+    if (!areaCityId) {
       setNeighbors([])
       return
     }
-    listDistricts({ data: cityId })
+    listDistricts({ data: areaCityId })
       .then((list) => {
         if (active) setNeighbors(list.map((d) => ({ id: d.id, name: d.name, point: d.point })))
       })
@@ -76,7 +96,7 @@ export function NexusPage() {
           <div>
             <span className="nx-eyebrow">URBAN NEXUS Ω</span>
             <h1>عامل فراشناختی</h1>
-            <p>تحلیل کیفیت محله، شناسایی گلوگاه‌ها و ثبت چرخهٔ تصمیم برای هر محدوده.</p>
+            <p>تحلیل کیفیت محله، استنتاج علّی، طراحی و ارزیابی مداخله، پیمایش و یادگیری برای هر محدوده.</p>
           </div>
         </section>
         <SearchPanel area={area} select={(next) => setArea(next)} />
@@ -88,9 +108,22 @@ export function NexusPage() {
               </button>
             ))}
           </div>
-          {tab === 0 && <NexusCard area={area} rows={rows} />}
-          {tab === 1 && <ProcessTimeline area={area} rows={rows} result={result} />}
-          {tab === 2 && (
+          {tab === 0 && <NexusCard area={area} rows={rows} result={result} />}
+          {tab === 1 && <ProcessTimeline area={area} cycle={cycle} />}
+          {tab === 2 && <CausalInterventionPanel area={area} result={result} />}
+          {tab === 3 && <MemoryPanel area={area} result={result} runs={runs} lessons={lessons} />}
+          {tab === 4 && (
+            <SurveyPanel
+              answers={survey.answers}
+              scores={survey.scores}
+              onChange={survey.setAnswer}
+              onSave={survey.save}
+              saving={survey.saving}
+              message={survey.message}
+              hasArea={Boolean(geographyId)}
+            />
+          )}
+          {tab === 5 && (
             <div className="subsection">
               <div className="nx-section-head">
                 <h3><AlertTriangle size={18} /> گلوگاه‌های شناسایی‌شده</h3>
@@ -134,8 +167,8 @@ export function NexusPage() {
               )}
             </div>
           )}
-          {tab === 3 && <NetworkPanel area={area} analysis={network} />}
-          {tab === 4 && <AraPanel area={area} rows={rows} />}
+          {tab === 6 && <NetworkPanel area={area} analysis={network} />}
+          {tab === 7 && <AraPanel area={area} rows={rows} />}
         </section>
         <p className="nexus-back">
           <Link to="/"><ArrowRight size={15} /> بازگشت به اطلس محله‌ها</Link>

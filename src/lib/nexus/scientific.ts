@@ -285,12 +285,13 @@ export function surveyScore(answers: Record<string, number>): SurveyScores {
     if (rule.op === 'ge' && raw >= rule.val) triggers.push(code)
   }
   const layerScore = (items: string[]): number | null => {
-    const vals = items.map((c) => answers[c]).filter((v) => v !== undefined && v >= 1 && v <= 5)
-    if (vals.length === 0) return null
-    const adjusted = vals.map((v, i) => {
-      const code = items[i]
-      return reverse.has(code) ? reverseLikert(v) : v
-    })
+    const adjusted = items
+      .filter((code) => {
+        const value = answers[code]
+        return value !== undefined && Number.isFinite(value) && value >= 1 && value <= 5
+      })
+      .map((code) => (reverse.has(code) ? reverseLikert(answers[code]) : answers[code]))
+    if (adjusted.length === 0) return null
     const mean = adjusted.reduce((a, b) => a + b, 0) / adjusted.length
     return likertTo100(mean)
   }

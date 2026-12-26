@@ -195,3 +195,64 @@ write('ara-core40.json', {
   headers: coreRegistry.headers,
   records: coreRegistry.records,
 })
+
+// Other cities covered by the ARA pack: Karaj and Khomein neighborhood geometry
+// (no official Tehran-style layers or reference distribution exist for them).
+const cityFiles = {
+  'کرج': 'geography/cities/محلات شهر کرج.geojson',
+  'خمین': 'geography/cities/محلات شهر خمین.geojson',
+}
+const araCities = {}
+for (const [city, file] of Object.entries(cityFiles)) {
+  const geo = read(file)
+  const rows = []
+  geo.features.forEach((feature, index) => {
+    const p = feature.properties ?? {}
+    const level = p.feature_level === 'mantaqe' ? 'district' : 'neighborhood'
+    if (level !== 'neighborhood') return
+    const name = p.name_fa ?? p.within_municipal_mahalleh ?? ''
+    if (!name) return
+    rows.push({
+      id: `${city === 'کرج' ? 'karaj' : 'khomein'}:${p.osm_id ?? index}`,
+      name,
+      aliases: [...new Set([p.name_fa, p.within_municipal_mahalleh, p.name_en].filter(Boolean))],
+      region: p.mantaqe ?? null,
+      areaKm2: p.area_km2 ?? null,
+      perimeterKm: p.perimeter_km ?? null,
+      centroid: p.centroid_lon != null && p.centroid_lat != null ? [p.centroid_lon, p.centroid_lat] : null,
+      source: p.boundary_source ?? p.source ?? '',
+      confidence: p.confidence ?? '',
+      proxy: Boolean(p.is_proxy),
+      note: p.data_quality_note ?? '',
+    })
+  })
+  araCities[city] = { city, source: file, count: rows.length, neighborhoods: rows }
+}
+
+const hospital = read('geography/spatial/hospital-access.json')
+const provinceHealth = {}
+for (const [nameEn, item] of Object.entries(hospital.provinces ?? {})) {
+  const categories = {}
+  for (const [key, value] of Object.entries(item)) {
+    if (value && typeof value === 'object' && 'withinSharePct' in value) categories[key] = value
+  }
+  provinceHealth[nameEn] = {
+    code: item.code ?? '',
+    population: item.population ?? 0,
+    categories,
+  }
+}
+
+const populationEstimates = read('portals/population/estimates-1390-1395.json')
+const provincePopulation = {}
+for (const item of populationEstimates) {
+  if (item?.province && item.years) provincePopulation[item.province] = item.years
+}
+
+write('ara-cities.json', {
+  version: reference.version,
+  builtAt: reference.builtAt,
+  cities: araCities,
+  provinceHealth,
+  provincePopulation,
+})

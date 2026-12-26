@@ -106,21 +106,21 @@ export const AXIS_INDICATORS: Record<AxisId, string[]> = INDICATORS.reduce(
 
 // Survey: 15 items, 5 layers, reverse C3, O2
 export const SURVEY_ITEMS: { code: string; layer: 'capacity' | 'access' | 'use' | 'experience' | 'outcome'; reverse: boolean; text: string }[] = [
-  { code: 'C1', layer: 'capacity', reverse: false, text: 'ظرفیت اول' },
-  { code: 'C2', layer: 'capacity', reverse: false, text: 'ظرفیت دوم' },
-  { code: 'C3', layer: 'capacity', reverse: true, text: 'ظرفیت سوم (معکوس)' },
-  { code: 'A1', layer: 'access', reverse: false, text: 'دسترسی اول' },
-  { code: 'A2', layer: 'access', reverse: false, text: 'دسترسی دوم' },
-  { code: 'A3', layer: 'access', reverse: false, text: 'دسترسی سوم' },
-  { code: 'U1', layer: 'use', reverse: false, text: 'استفاده اول' },
-  { code: 'U2', layer: 'use', reverse: false, text: 'استفاده دوم' },
-  { code: 'U3', layer: 'use', reverse: false, text: 'استفاده سوم' },
-  { code: 'E1', layer: 'experience', reverse: false, text: 'تجربه اول' },
-  { code: 'E2', layer: 'experience', reverse: false, text: 'تجربه دوم' },
-  { code: 'E3', layer: 'experience', reverse: false, text: 'تجربه سوم' },
-  { code: 'O1', layer: 'outcome', reverse: false, text: 'پیامد اول' },
-  { code: 'O2', layer: 'outcome', reverse: true, text: 'پیامد دوم (معکوس، مکمل)' },
-  { code: 'O3', layer: 'outcome', reverse: false, text: 'پیامد سوم' },
+  { code: 'C1', layer: 'capacity', reverse: false, text: 'ساکنان این محله برای حل مشکلات محلی توان و انگیزهٔ کافی دارند.' },
+  { code: 'C2', layer: 'capacity', reverse: false, text: 'نهادها و خدمات محلی در این محله پاسخ‌گوی نیاز ساکنان هستند.' },
+  { code: 'C3', layer: 'capacity', reverse: true, text: 'ساکنان احساس می‌کنند برای بهبود محله کاری از دستشان برنمی‌آید.' },
+  { code: 'A1', layer: 'access', reverse: false, text: 'دسترسی به خدمات روزمره مانند فروشگاه، نانوایی و داروخانه آسان است.' },
+  { code: 'A2', layer: 'access', reverse: false, text: 'با پیاده‌روی یا حمل‌ونقل عمومی می‌توان به مراکز مهم شهر رسید.' },
+  { code: 'A3', layer: 'access', reverse: false, text: 'فضاهای عمومی و سبز محله در دسترس و امن هستند.' },
+  { code: 'U1', layer: 'use', reverse: false, text: 'من به‌طور منظم از فضاها و خدمات عمومی محله استفاده می‌کنم.' },
+  { code: 'U2', layer: 'use', reverse: false, text: 'در این محله فرصت کافی برای شرکت در فعالیت‌های محلی وجود دارد.' },
+  { code: 'U3', layer: 'use', reverse: false, text: 'ساکنان از فضاها و خدمات محله به‌خوبی استفاده می‌کنند.' },
+  { code: 'E1', layer: 'experience', reverse: false, text: 'تجربهٔ من از زندگی در این محله مثبت است.' },
+  { code: 'E2', layer: 'experience', reverse: false, text: 'به‌طور کلی از کیفیت فضا و خدمات محله رضایت دارم.' },
+  { code: 'E3', layer: 'experience', reverse: false, text: 'در این محله احساس امنیت و آسایش دارم.' },
+  { code: 'O1', layer: 'outcome', reverse: false, text: 'کیفیت زندگی من در این محله در یک سال گذشته بهتر شده است.' },
+  { code: 'O2', layer: 'outcome', reverse: true, text: 'کیفیت خدمات محله در یک سال گذشته بدتر شده است.' },
+  { code: 'O3', layer: 'outcome', reverse: false, text: 'آیندهٔ این محله را بهتر از امروز می‌بینم.' },
 ]
 
 export const SURVEY_TRIGGERS = {

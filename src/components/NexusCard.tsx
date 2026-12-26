@@ -4,6 +4,7 @@ import { number } from '../lib/indicators'
 import { computeNexus } from '../lib/nexus/bridge'
 import { CAPITALS } from '../lib/nexus/config'
 import { statusBand } from '../lib/nexus/scientific'
+import type { NexusResult } from '../lib/nexus/bridge'
 import type { Area, Row } from '../lib/indicators'
 
 function bandClass(value: number | null): string {
@@ -30,8 +31,8 @@ function calibrationFa(value: string) {
   return value
 }
 
-export function NexusCard({ area, rows }: { area: Area; rows: Row[] }) {
-  const result = useMemo(() => computeNexus(area, rows), [area, rows])
+export function NexusCard({ area, rows, result: provided }: { area: Area; rows: Row[]; result?: NexusResult }) {
+  const result = useMemo(() => provided ?? computeNexus(area, rows), [provided, area, rows])
   const { axes, chain, bottlenecks, decisionCard, capitalScores } = result
 
   const axisEntries = [

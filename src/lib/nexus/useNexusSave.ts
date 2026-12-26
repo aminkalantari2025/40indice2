@@ -1,16 +1,20 @@
 import { useEffect, useRef } from 'react'
 import type { Area, Findings, Row } from '../indicators'
-import { computeNexus } from './bridge'
+import { computeNexus, type NexusOptions } from './bridge'
 import { saveNexusRun } from '../nexus.functions'
 
-export function useNexusSave(area: Area, rows: Row[], findings: Findings) {
+export function useNexusSave(area: Area, rows: Row[], findings: Findings, options: NexusOptions = {}) {
   const lastSaved = useRef('')
   useEffect(() => {
     if (!area.id) return
-    const key = `${area.id}|${Object.entries(findings).map(([code, finding]) => `${code}:${finding?.value}`).join(',')}`
+    const surveyKey = options.survey ? JSON.stringify(options.survey) : ''
+    const referenceKey = options.reference ? `ref:${Object.keys(options.reference).length}` : ''
+    const key = `${area.id}|${Object.entries(findings)
+      .map(([code, finding]) => `${code}:${finding?.value}`)
+      .join(',')}|${surveyKey}|${referenceKey}`
     if (lastSaved.current === key) return
     lastSaved.current = key
-    const result = computeNexus(area, rows)
+    const result = computeNexus(area, rows, options)
     saveNexusRun({
       data: {
         geographyId: String(area.id),
@@ -34,7 +38,9 @@ export function useNexusSave(area: Area, rows: Row[], findings: Findings) {
           confidence: b.confidence,
           nextDataNeed: b.nextDataNeed,
         })),
+        lesson: result.lesson,
+        interventions: result.interventions as unknown as Record<string, unknown>[],
       },
     }).catch(() => {})
-  }, [area.id, findings])
+  }, [area.id, findings, options.survey, options.reference])
 }

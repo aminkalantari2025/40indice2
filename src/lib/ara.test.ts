@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ARA, ARA_CORE, araFor, araPercentile, normalizeAraName } from './ara'
+import { computeNexus, MIN_REFERENCE_INDICATORS } from './nexus/bridge'
 import { initial } from './initial'
 import { reportFor, sourceFor, type Area } from './indicators'
 
@@ -39,6 +40,25 @@ describe('ARA data pack', () => {
 
   it('returns null for areas outside Tehran', () => {
     expect(araFor({ city: 'کرج', name: 'ونک' })).toBeNull()
+  })
+
+  it('calibrates Tehran indicator scores with the ARA reference percentile', () => {
+    const rows = reportFor(vanak, {})
+    const result = computeNexus(vanak, rows)
+    expect(result.decisionCard.calibration).toBe('CALIBRATED')
+    expect(result.calibratedIndicators.length).toBeGreaterThanOrEqual(MIN_REFERENCE_INDICATORS)
+    expect(result.calibratedIndicators).toContain('P4')
+    const p4 = rows.find((row) => row.code === 'P4')!
+    expect(result.normalizedValues.P4).toBe(araPercentile('P4', p4.value as number))
+    expect(result.normalizedValues.P4).not.toBe((p4.value as number))
+  })
+
+  it('keeps PROVISIONAL outside Tehran or without reference coverage', () => {
+    const karaj: Area = { ...vanak, city: 'کرج' }
+    expect(computeNexus(karaj, reportFor(karaj, {})).decisionCard.calibration).toBe('PROVISIONAL')
+    const rows = reportFor(vanak, {})
+    const empty = rows.map((row) => ({ ...row, value: null }))
+    expect(computeNexus(vanak, empty).decisionCard.calibration).toBe('PROVISIONAL')
   })
 })
 

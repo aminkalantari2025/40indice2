@@ -1,6 +1,8 @@
 import { Database, Info, Layers } from 'lucide-react'
 import { number, type Area, type Row } from '../lib/indicators'
-import { ARA, araFor, araPercentile, type AraNeighborhood } from '../lib/ara'
+import {
+  ARA, ARA_CITIES, araFor, araPercentile, araProvinceHealth, araProvincePopulation, araCityFor, type AraNeighborhood,
+} from '../lib/ara'
 
 function Cell({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
@@ -110,6 +112,11 @@ export function AraPanel({ area, rows, compact = false }: { area: Area; rows: Ro
   const matchedRows = rows.filter((row) => row.ara)
 
   if (!neighborhood) {
+    const cityNeighborhood = araCityFor(area)
+    const provHealth = araProvinceHealth(area.context?.province)
+    const provPop = araProvincePopulation(area.context?.province)
+    const popEntries = provPop ? Object.entries(provPop) : []
+    const latestPop = popEntries.length ? popEntries[popEntries.length - 1] : null
     return (
       <div className="subsection ara-panel">
         <div className="nx-section-head">
@@ -118,12 +125,61 @@ export function AraPanel({ area, rows, compact = false }: { area: Area; rows: Ro
           </h3>
         </div>
         <p className="nx-lead">
-          بستهٔ دادهٔ آرا برای محله‌های تهران است. برای «{area.name}» محلهٔ هم‌نام در بستهٔ آرا پیدا نشد؛ محاسبات این محدوده از
-          دادهٔ اطلس استفاده می‌کند.
+          بستهٔ دادهٔ آرا برای محله‌های تهران لایهٔ رسمی و توزیع مرجع دارد. برای «{area.name}» از {area.city}،
+          {cityNeighborhood
+            ? ' هندسهٔ محله در بستهٔ آرا هست، ولی لایهٔ شاخصی و توزیع مرجع برای این شهر وجود ندارد؛ امتیازها از دادهٔ اطلس و توزیع شهری تعدیل می‌شوند.'
+            : ' محلهٔ هم‌نام در بستهٔ آرا پیدا نشد؛ محاسبات این محدوده از دادهٔ اطلس و توزیع شهری استفاده می‌کند.'}
         </p>
+        {cityNeighborhood && (
+          <>
+            <div className="nx-section-head">
+              <h4>
+                <Layers size={16} /> هندسهٔ محله در بستهٔ آرا — {cityNeighborhood.name}
+              </h4>
+              <span className="nx-chip">
+                اعتماد: <b>{cityNeighborhood.confidence || '—'}</b>
+              </span>
+            </div>
+            <div className="nexus-grid">
+              <Cell label="مساحت هندسهٔ آرا" value={show(cityNeighborhood.areaKm2, 3)} unit="کیلومتر مربع" />
+              <Cell label="محیط هندسهٔ آرا" value={show(cityNeighborhood.perimeterKm, 2)} unit="کیلومتر" />
+              <Cell label="منطقه" value={cityNeighborhood.region != null ? number(cityNeighborhood.region, 0) : '—'} unit={cityNeighborhood.proxy ? 'مرز مشتق/پروکسی' : 'مرز ثبت‌شده'} />
+              <Cell label="نقطهٔ مرکزی" value={cityNeighborhood.centroid ? cityNeighborhood.centroid.map((v) => v.toFixed(4)).join(', ') : '—'} unit="طول، عرض" />
+              <Cell label="مساحت محدودهٔ اطلس" value={show(area.geography?.area, 3)} unit="کیلومتر مربع" />
+            </div>
+            {cityNeighborhood.note && <p className="ara-source"><Info size={13} /> {cityNeighborhood.note}</p>}
+            {cityNeighborhood.source && <p className="ara-source">منبع هندسه: {cityNeighborhood.source}</p>}
+          </>
+        )}
+        {provHealth && (
+          <>
+            <div className="nx-section-head">
+              <h4>
+                <Layers size={16} /> دادهٔ استانی آرا — {area.context?.province}
+              </h4>
+              <span className="nx-chip">
+                جمعیت استان: <b>{number(provHealth.population, 0)}</b>
+              </span>
+            </div>
+            <div className="nexus-grid">
+              {Object.entries(provHealth.categories).map(([name, value]) => (
+                <Cell
+                  key={name}
+                  label={name}
+                  value={show(value.withinSharePct, 1)}
+                  unit={`٪ جمعیت در ۶۰۰ دقیقه · میانه ${number(value.medianRangeMin, 0)} دقیقه`}
+                />
+              ))}
+              {latestPop && (
+                <Cell label={`برآورد جمعیت استان ${latestPop[0]}`} value={show(latestPop[1], 0)} unit="هزار نفر (آرا)" />
+              )}
+            </div>
+          </>
+        )}
         <p className="ara-source">
           بستهٔ کامل: <a href={ARA.catalog.readme} target="_blank" rel="noreferrer">public/ara-data/README.md</a> —{' '}
-          {number(ARA.catalog.mapFiles, 0)} فایل کاتالوگ data.gov و {number(ARA.counts.neighborhoods, 0)} محلهٔ تهران.
+          {number(ARA.catalog.mapFiles, 0)} فایل کاتالوگ data.gov، {number(ARA.counts.neighborhoods, 0)} محلهٔ تهران و
+          {number(Object.values(ARA_CITIES.cities).reduce((sum, block) => sum + block.count, 0), 0)} محلهٔ کرج و خمین.
         </p>
       </div>
     )
@@ -185,7 +241,7 @@ export function AraPanel({ area, rows, compact = false }: { area: Area; rows: Ro
                 <p>برای شاخص‌های دارای مقدار در این محدوده، توزیع مرجع هم‌کد وجود ندارد.</p>
               )}
               <p className="ara-source">
-                <Info size={13} /> توزیع مرجع فقط برای مقایسهٔ نسبی است. تعریف و واحد شاخص آرا ممکن است با محاسبهٔ اطلس یکی نباشد.
+                <Info size={13} /> برای محله‌های تهران، امتیاز شاخص‌های هم‌کد با همین صدک تعدیل می‌شود و در وضعیت کالیبراسیون موتور لحاظ می‌گردد. تعریف و واحد شاخص آرا ممکن است با محاسبهٔ اطلس یکی نباشد.
               </p>
             </div>
           </details>

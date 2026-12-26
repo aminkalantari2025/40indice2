@@ -160,3 +160,11 @@ export const nexusRuns = pgTable('nexus_runs', {
   coverage: real(),
   calibration: text().notNull(),
 })
+
+export const nexusSurveys = pgTable('nexus_surveys', {
+  id: text().primaryKey(),
+  geographyId: text('geography_id').notNull(),
+  answers: jsonb().$type<Record<string, number>>().notNull(),
+  scores: jsonb().$type<Record<string, number | null> & { triggers?: string[] }>().notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('nexus_surveys_geo').on(table.geographyId)])
