@@ -493,3 +493,180 @@ dialog::backdrop { background:#122e4266; backdrop-filter:blur(3px) }
   html { scroll-behavior:auto }
   * { transition:none!important }
 }
+/* ===== Sarzamin Home ===== */
+.sz-page { min-height:100vh; color:#f2fbfb; background:linear-gradient(180deg,#0a444c 0%,#155a62 22%,#216d74 46%,#2f8288 66%,#69b0b5 85%,#a3ccd1 100%); overflow-x:hidden }
+.sz-nav { position:relative; z-index:30; background:#05343c; border-bottom:1px solid #ffffff14 }
+.sz-nav-in { max-width:1688px; min-height:60px; margin-inline:auto; padding:0 14px; display:flex; align-items:center; gap:clamp(14px,2vw,30px) }
+.sz-brand { display:flex; align-items:center; gap:10px; color:#fff; flex:none }
+.sz-brand:hover,.sz-links a:hover { color:#ffd474 }
+.sz-brand img { width:44px; height:40px; object-fit:contain; display:block }
+.sz-brand-text { display:grid; line-height:1.32; text-align:right }
+.sz-brand-text strong { font-size:21px; font-weight:900; color:#f5fcfc; letter-spacing:-.3px; white-space:nowrap }
+.sz-brand-text small { font-size:11px; font-weight:600; color:#edc05b; white-space:nowrap }
+.sz-links { display:flex; align-items:stretch; align-self:stretch; gap:clamp(13px,1.9vw,32px) }
+.sz-links a { position:relative; display:flex; align-items:center; color:#ddeeee; font-size:14.5px; font-weight:600; white-space:nowrap }
+.sz-links a.current { color:#f2c45b; font-weight:800 }
+.sz-links a.current::after { content:''; position:absolute; bottom:9px; left:50%; width:44px; height:3px; border-radius:3px; background:#e9b84a; transform:translateX(-50%) }
+.sz-tools { margin-inline-start:auto; display:flex; align-items:center; gap:10px; flex:none }
+.sz-search { position:relative; display:flex; align-items:center; gap:8px; width:clamp(190px,17vw,285px); height:40px; padding:0 12px; border-radius:12px; border:1.5px solid #86d3d080; background:#083e47cc }
+.sz-search:focus-within { border-color:#edc05b }
+.sz-search > svg { color:#cfeaea }
+.sz-search input { flex:1; width:100%; color:#fff; font-size:13.5px; font-weight:500 }
+.sz-search input::placeholder { color:#a9cdcf }
+.sz-drop { position:absolute; top:calc(100% + 8px); inset-inline-end:0; min-width:max(100%,270px); z-index:60; padding:6px; border-radius:13px; display:grid; gap:2px; background:linear-gradient(180deg,#f7fdfc,#e3f3f2); border:1.5px solid #fff; box-shadow:0 16px 34px #001c244d; color:#0a333a }
+.sz-drop button { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:8px 10px; border-radius:8px; font-size:13.5px; font-weight:650; text-align:right }
+.sz-drop button:hover,.sz-realm-drop button:hover { background:#d6efed }
+.sz-drop-note { padding:8px 10px; font-size:12.5px; color:#4c6d73; line-height:1.9 }
+.sz-drop-note a { color:#0b7370; font-weight:700 }
+.sz-tool-wrap { position:relative }
+.sz-icon-btn { position:relative; width:40px; height:40px; display:grid; place-items:center; border-radius:12px; color:#e8f6f6 }
+.sz-icon-btn:hover { background:#ffffff14; color:#ffd474 }
+.sz-icon-btn::after { content:''; position:absolute; top:7px; inset-inline-end:7px; width:8px; height:8px; border-radius:50%; background:#f0c35a; border:1.5px solid #05343c }
+.sz-login { display:flex; align-items:center; gap:8px; height:40px; padding:0 15px; border-radius:999px; background:#0e4f5a; border:1.5px solid #a9e2e070; color:#fff; font-size:13.5px; font-weight:650; white-space:nowrap }
+.sz-login:hover { background:#155f6b; color:#fff }
+.sz-pop { position:absolute; top:calc(100% + 8px); inset-inline-end:0; z-index:60; width:238px; padding:12px 14px; border-radius:14px; background:linear-gradient(180deg,#f7fdfc,#e3f3f2); border:1.5px solid #fff; box-shadow:0 16px 34px #001c244d; color:#0a333a; font-size:13px; line-height:1.95 }
+.sz-pop-link { display:inline-block; margin-top:6px; color:#0b7370; font-weight:750 }
+.sz-hero { position:relative; min-height:158px; display:grid; place-items:center; padding:8px 18px 10px; background:#0b3a42 url('/img/sarzamin/hero.webp') center 42%/cover no-repeat; overflow:hidden; isolation:isolate }
+.sz-hero::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#05343c00 58%,#0c454d 100%),linear-gradient(90deg,#08353d00 0%,#08353dcc 15%,#08353d 30%,#08353d 70%,#08353dcc 85%,#08353d00 100%) }
+.sz-hero-inner { display:grid; justify-items:center; text-align:center; gap:2px; max-width:960px }
+.sz-hero h1 { position:relative; font-size:clamp(27px,3vw,48px); font-weight:900; line-height:1.5; color:#fff; letter-spacing:-.5px; text-shadow:0 3px 16px #001e26b3 }
+.sz-swoosh { position:absolute; left:-40px; bottom:-2px; width:clamp(64px,8vw,128px); height:22px; fill:none; stroke:#edbe55; stroke-width:4.5; stroke-linecap:round; filter:drop-shadow(0 0 6px #edbe5580) }
+.sz-hero p { font-size:clamp(13px,1.1vw,17px); font-weight:600; color:#eaf7f7; text-shadow:0 2px 10px #001e26cc }
+.sz-cta { margin-top:8px; display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 22px; border-radius:999px; border:1.5px solid #8fe0d9; color:#fff; font-size:15px; font-weight:750; background:linear-gradient(180deg,#15666ee6,#0a444edd); box-shadow:inset 0 1px 0 #ffffff40,0 0 20px #5ad6c759 }
+.sz-cta:hover { color:#fff; background:linear-gradient(180deg,#1b7880,#0c5059); box-shadow:0 0 24px #6de3d580 }
+.sz-main { position:relative; max-width:1688px; margin-inline:auto; padding:6px 14px 10px }
+.sz-main::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 46% 62% at 50% 42%,#46a3a6b8 0%,#2f858b4d 45%,transparent 75%),repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 46px),repeating-linear-gradient(90deg,#ffffff0b 0 1px,transparent 1px 46px); mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%) }
+.sz-skyline { position:absolute; left:0; bottom:150px; width:250px; height:146px; object-fit:cover; pointer-events:none; z-index:0; mask-image:linear-gradient(90deg,#000 76%,transparent 100%),linear-gradient(0deg,#000 80%,transparent 100%); -webkit-mask-image:linear-gradient(90deg,#000 76%,transparent 100%),linear-gradient(0deg,#000 80%,transparent 100%) }
+.sz-stage { position:relative; z-index:1; display:grid; grid-template-columns:262px minmax(0,1fr) 264px; grid-template-areas:"cycle center realm"; gap:14px; align-items:stretch }
+.sz-cycle { grid-area:cycle }
+.sz-center { grid-area:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-width:0; padding-block:2px 6px }
+.sz-realm { grid-area:realm }
+.sz-panel { position:relative; overflow:hidden; border-radius:22px; padding:15px 14px; display:flex; flex-direction:column; min-height:418px; background:linear-gradient(165deg,#0a3f4a 0%,#0e5660 48%,#2b8187 100%); border:1.5px solid #c9f2ed99; box-shadow:inset 0 0 0 3px #ffffff12,0 14px 30px #001c2433 }
+.sz-panel h2 { font-size:18px; font-weight:850; color:#fff; text-shadow:0 2px 10px #001c24aa; letter-spacing:-.2px }
+.sz-cycle-head { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:2px 10px 12px 6px }
+.sz-cycle-refresh { color:#edbe55; filter:drop-shadow(0 0 6px #edbe5566) }
+.sz-cycle-list { position:relative; flex:1; display:grid; grid-template-columns:16px minmax(0,1fr); gap:13px 9px; align-content:center }
+.sz-cycle-list::before { content:''; position:absolute; inset-inline-start:7px; top:14px; bottom:14px; width:2px; background:linear-gradient(#f6d27a,#d49f36); box-shadow:0 0 8px #f0c25dcc }
+.sz-cycle-row { display:contents }
+.sz-node { width:14px; height:14px; border-radius:50%; background:#fff8e6; border:2.5px solid #edb84a; box-shadow:0 0 10px #f4c65e; justify-self:center; z-index:1; align-self:center }
+.sz-cycle-card { height:48px; border-radius:14px; display:flex; align-items:center; gap:9px; padding:0 14px; background:linear-gradient(180deg,#f5fdfc,#cfe9e8); border:1.5px solid #fff; color:#0a333a; font-size:17px; font-weight:850; box-shadow:inset 0 1px 0 #fff,0 3px 8px #001c2430; transition:transform .15s,box-shadow .15s }
+.sz-cycle-card svg { width:25px; height:25px }
+.sz-cycle-card .gold { color:#b8892b }
+.sz-cycle-card .dark { color:#0c3d45 }
+.sz-cycle-card:hover { color:#0a333a; transform:translateY(-1px); box-shadow:inset 0 1px 0 #fff,0 6px 14px #001c2444 }
+.sz-realm-head { display:flex; align-items:center; gap:8px; padding:2px 10px 4px }
+.sz-dot { width:11px; height:11px; border-radius:50%; background:#37d584; box-shadow:0 0 10px #37d584 }
+.sz-realm-map { display:block; width:176px; height:140px; object-fit:cover; margin:2px auto 6px; mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,#000 66%,transparent 100%); -webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,#000 66%,transparent 100%) }
+.sz-picker { position:relative }
+.sz-realm-btn { display:flex; align-items:center; gap:8px; width:100%; min-height:39px; padding:0 14px; margin-top:8px; border-radius:13px; background:linear-gradient(180deg,#f5fdfc,#cfe9e8); border:1.5px solid #fff; color:#0a333a; font-size:14.5px; font-weight:800; box-shadow:inset 0 1px 0 #fff,0 2px 6px #001c2426; transition:transform .15s,box-shadow .15s }
+.sz-realm-btn svg { width:21px; height:21px; color:#0d4a52 }
+.sz-realm-btn:hover { color:#0a333a; transform:translateY(-1px); box-shadow:inset 0 1px 0 #fff,0 5px 12px #001c2440 }
+.sz-pick { justify-content:space-between; padding:0 10px 0 14px }
+.sz-pick span { flex:1; text-align:right }
+.sz-realm-drop { position:absolute; top:calc(100% + 6px); inset-inline:0; z-index:40; max-height:236px; overflow:auto; padding:6px; border-radius:13px; background:linear-gradient(180deg,#f7fdfc,#e3f3f2); border:1.5px solid #fff; box-shadow:0 16px 34px #001c244d; display:grid; gap:2px; color:#0a333a }
+.sz-realm-drop button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; padding:7px 9px; border-radius:8px; font-size:13.5px; font-weight:600; text-align:right }
+.sz-realm-drop small,.sz-drop small { color:#5d7f85; font-size:11.5px; font-weight:500 }
+.sz-spark { width:100%; height:38px; margin-top:auto; overflow:visible; filter:drop-shadow(0 0 5px #84f1e4e6) }
+.sz-spark path { fill:none; stroke:#dcfcf5; stroke-width:2; stroke-linecap:round }
+.sz-spark circle { fill:#fff; filter:drop-shadow(0 0 4px #8ff5ea) }
+.sz-journey { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 2px; padding-bottom:2px }
+.sz-journey-item { display:inline-flex; align-items:center; gap:2px }
+.sz-pill { display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 17px; border-radius:13px; background:linear-gradient(180deg,#f5fdfc,#cfe9e8); border:1.5px solid #fff; color:#0a333a; font-size:15px; font-weight:850; box-shadow:inset 0 1px 0 #fff,0 3px 8px #001c2430; white-space:nowrap }
+.sz-pill svg { width:18px; height:18px; color:#0d4a52 }
+.sz-sep { width:16px; height:16px; color:#eafafa; opacity:.85; margin-inline:1px }
+.sz-modules { display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,300px); align-items:center; gap:10px; width:100% }
+.sz-cards { display:grid; gap:26px }
+.sz-card { height:70px; border-radius:18px; display:flex; align-items:center; gap:12px; padding:0 20px; background:linear-gradient(180deg,#f5fdfc,#cfe9e8); border:1.5px solid #fff; color:#0a333a; font-size:19px; font-weight:850; letter-spacing:-.2px; box-shadow:inset 0 1px 0 #fff,0 4px 10px #001c2430; transition:transform .15s,box-shadow .15s }
+.sz-card > svg { width:30px; height:30px; color:#b8892b }
+.sz-card .sz-chev { width:20px; height:20px; color:#1c4a52; margin-inline-start:auto }
+.sz-card:hover { color:#0a333a; transform:translateY(-2px); box-shadow:inset 0 1px 0 #fff,0 9px 18px #001c2447 }
+.sz-map { display:grid; place-items:center; min-width:0 }
+.sz-map img { display:block; width:min(100%,420px); height:auto; mask-image:radial-gradient(ellipse 74% 72% at 50% 52%,#000 56%,transparent 96%); -webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 52%,#000 56%,transparent 96%) }
+.sz-capitals { position:relative; z-index:1; display:flex; align-items:center; gap:14px; margin-top:8px; margin-inline-end:250px; padding:14px 20px; border-radius:20px; background:linear-gradient(180deg,#f5fcfb,#d9eeedf2); border:1.5px solid #fff; box-shadow:0 10px 26px #001c2438 }
+.sz-cap-head { display:flex; align-items:center; gap:9px; padding-inline:4px 6px; white-space:nowrap }
+.sz-cap-head svg { color:#b8892b }
+.sz-cap-head h2 { font-size:20px; font-weight:850; color:#08343b; letter-spacing:-.3px }
+.sz-cap-divider { flex:none; width:1.5px; align-self:stretch; background:#b3d4d4 }
+.sz-cap-grid { flex:1; display:flex; gap:12px; min-width:0 }
+.sz-cap-tile { flex:1; min-width:76px; height:98px; border-radius:16px; display:grid; place-items:center; align-content:center; gap:6px; background:linear-gradient(180deg,#f8fefd,#d3eceb); border:1.5px solid #fff; color:#0b343a; font-size:15px; font-weight:800; box-shadow:inset 0 1px 0 #fff,0 3px 8px #00282d1a; transition:transform .15s,box-shadow .15s }
+.sz-cap-tile svg { width:28px; height:28px; color:#0f746c }
+.sz-cap-tile:hover { color:#0b343a; transform:translateY(-2px); box-shadow:inset 0 1px 0 #fff,0 8px 16px #00282d2e }
+.sz-entries { position:relative; z-index:1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:8px; padding:14px; border-radius:22px; background:linear-gradient(180deg,#e9f7f7a6,#c7e5e6a6); border:1.5px solid #ffffffb3; box-shadow:0 10px 26px #001c2433; backdrop-filter:blur(10px) }
+.sz-entry { height:98px; border-radius:18px; display:flex; align-items:center; gap:12px; padding:0 24px; font-size:21px; font-weight:850; letter-spacing:-.3px; border:1.5px solid #fff; box-shadow:inset 0 1px 0 #fff,0 4px 10px #001c2429; transition:transform .15s,box-shadow .15s; white-space:nowrap }
+.sz-entry > svg { width:33px; height:33px }
+.sz-entry.mint { background:linear-gradient(180deg,#f6fefd,#cfe9e8); color:#0a333a }
+.sz-entry.mint > svg { color:#0d4a52 }
+.sz-entry.gold { background:linear-gradient(180deg,#f9ecbd,#dcb765); color:#3a2907; border-color:#fff6d9 }
+.sz-entry.gold > svg { color:#5a400d }
+.sz-entry .sz-chev { width:23px; height:23px; margin-inline-start:auto; opacity:.85 }
+.sz-entry:hover { transform:translateY(-2px); box-shadow:inset 0 1px 0 #fff,0 10px 20px #001c243d }
+.sz-entry.mint:hover { color:#0a333a }
+.sz-entry.gold:hover { color:#3a2907 }
+.sz-modal { position:fixed; inset:0; z-index:100; background:#031f26a6; backdrop-filter:blur(4px); display:grid; place-items:center; padding:18px }
+.sz-modal-box { width:min(520px,100%); display:grid; gap:12px; padding:20px 22px; border-radius:20px; background:linear-gradient(180deg,#f7fdfc,#e2f3f2); border:1.5px solid #fff; box-shadow:0 24px 60px #00141973; color:#0a333a }
+.sz-modal-head { display:flex; align-items:center; gap:9px }
+.sz-modal-head > svg { width:26px; height:26px; color:#b8892b }
+.sz-modal-head h2 { font-size:19px; font-weight:850 }
+.sz-modal-close { margin-inline-start:auto; display:grid; place-items:center; width:34px; height:34px; border-radius:10px; color:#3d5c62 }
+.sz-modal-close:hover { background:#d6efed; color:#0a333a }
+.sz-modal-box p { font-size:13.5px; line-height:1.95; color:#3f5a60 }
+.sz-entry-form { display:grid; gap:10px }
+.sz-entry-form textarea { width:100%; min-height:110px; padding:10px 12px; border:1px solid #b9d6d6; border-radius:12px; background:#fff; color:#0a333a; font:inherit; font-size:13.5px; resize:vertical }
+.sz-modal-actions { display:flex; gap:8px }
+.sz-btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 18px; border-radius:11px; font-size:14px; font-weight:750 }
+.sz-btn.primary { background:#0f6f70; color:#fff }
+.sz-btn.primary:hover { background:#0b5c5e; color:#fff }
+.sz-btn.ghost { border:1px solid #9cc9c7; background:#fff; color:#0a333a }
+.sz-btn.ghost:hover { background:#eaf7f6; color:#0a333a }
+.sz-modal-done { padding:10px 12px; border-radius:11px; background:#e3f6f1; border:1px solid #b5e3da; color:#0b5c54 !important; font-weight:650 }
+@media(max-width:1340px) {
+  .sz-links { gap:14px }
+  .sz-links a { font-size:13.5px }
+  .sz-brand-text strong { font-size:19px }
+  .sz-stage { grid-template-columns:236px minmax(0,1fr) 238px }
+  .sz-modules { grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,250px) }
+  .sz-card { font-size:17px; height:64px; padding:0 16px }
+  .sz-card > svg { width:26px; height:26px }
+  .sz-pill { padding:0 13px; font-size:14px }
+  .sz-cap-tile { font-size:13.5px; height:92px }
+  .sz-entry { font-size:18px; height:88px; padding:0 18px }
+  .sz-entry > svg { width:28px; height:28px }
+}
+@media(max-width:1220px) {
+  .sz-nav-in { flex-wrap:wrap; padding-top:8px }
+  .sz-links { order:3; width:100%; height:42px; justify-content:flex-start; gap:22px; overflow-x:auto; scrollbar-width:none }
+  .sz-links::-webkit-scrollbar { display:none }
+  .sz-links a.current::after { bottom:4px }
+  .sz-stage { grid-template-columns:1fr 1fr; grid-template-areas:"center center" "cycle realm" }
+  .sz-panel { min-height:0 }
+  .sz-realm .sz-spark { margin-top:16px }
+  .sz-capitals { margin-inline-end:0 }
+  .sz-skyline { display:none }
+  .sz-modules { grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,290px) }
+}
+@media(max-width:900px) {
+  .sz-search { width:170px }
+  .sz-brand-text small { display:none }
+  .sz-modules { grid-template-columns:1fr; justify-items:center; gap:14px }
+  .sz-cards { width:min(100%,440px); gap:12px }
+  .sz-map img { width:min(100%,380px) }
+  .sz-capitals { flex-wrap:wrap; gap:10px; padding:12px 14px }
+  .sz-cap-head { width:100% }
+  .sz-cap-divider { display:none }
+  .sz-cap-grid { overflow-x:auto; padding-bottom:4px }
+  .sz-cap-tile { min-width:92px }
+  .sz-entries { grid-template-columns:1fr 1fr; gap:11px; padding:11px }
+  .sz-entry { height:82px; font-size:17px; padding:0 16px; gap:9px }
+}
+@media(max-width:720px) {
+  .sz-stage { grid-template-columns:1fr; grid-template-areas:"center" "cycle" "realm" }
+  .sz-hero { min-height:190px }
+  .sz-journey { gap:6px }
+  .sz-pill { height:34px; font-size:13px; padding:0 11px }
+  .sz-entries { grid-template-columns:1fr }
+  .sz-login { padding:0 11px; font-size:12.5px }
+  .sz-brand-text strong { font-size:17px }
+  .sz-hero h1 { font-size:clamp(24px,7vw,34px) }
+  .sz-swoosh { left:-22px; width:64px; bottom:-6px }
+  .sz-cycle-list { gap:9px }
+}

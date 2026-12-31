@@ -61,7 +61,7 @@ export const capital:City = { id:initial.geography.cityId!, name:initial.city, p
 const defaultEntry:Entry = {id:initial.id,name:initial.name,polygon:true,estate:false,point:initial.geography.point,region:initial.geography.region??null}
 const byName = (first:Option,second:Option)=>first.name.localeCompare(second.name,'fa')
 
-export function SearchPanel({area,select}:{area:Area; select:(area:Area)=>void}) {
+export function SearchPanel({area,select,initialCityId}:{area:Area; select:(area:Area)=>void; initialCityId?:string}) {
   const [cities,setCities] = useState<City[]>([capital])
   const [province,setProvince] = useState(capital.province)
   const [cityId,setCityId] = useState(capital.id)
@@ -88,6 +88,12 @@ export function SearchPanel({area,select}:{area:Area; select:(area:Area)=>void})
   useEffect(()=>{
     if(area.context){setProvince(area.context.province);setCityId(area.context.id);setEntryId(area.id)}
   },[area])
+  useEffect(()=>{
+    if(!initialCityId||!cities.length)return
+    const match=cities.find(city=>city.id===initialCityId)
+    if(!match)return
+    setProvince(match.province);setCityId(match.id);setEntryId(0);setEntries([]);setError('')
+  },[initialCityId,cities])
   const provinces = Array.from(new Set(cities.map(city=>city.province))).map(name=>({id:name,name})).sort(byName)
   const visibleCities = cities.filter(city=>city.province===province).map(city=>({...city,hint:[city.county?'شهرستان '+city.county:'گروه نقشه',city.count!==undefined?number(city.count)+' محدوده':''].filter(Boolean).join(' · ')})).sort(byName)
   const city = cities.find(item=>item.id===cityId)

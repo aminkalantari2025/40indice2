@@ -57,7 +57,7 @@ function GeographyDetails({area,rows}:{area:Area;rows:Row[]}) {
   </div>
 }
 
-export function Dashboard(){
+export function Dashboard({initialCityId}:{initialCityId?:string}={}){
   const [area,setArea]=useState<Area>({...initial,context:capital})
   const [findings,setFindings]=useState<Findings>({})
   const [status,setStatus]=useState(-1)
@@ -107,7 +107,7 @@ export function Dashboard(){
     </div>
   </div></header>
   <main className="wrap" id="atlas">
-    <SearchPanel area={area} select={select}/>
+    <SearchPanel area={area} select={select} initialCityId={initialCityId}/>
     <div className="workspace">
       <AtlasMap key={area.id||area.context?.id} area={area} highlight={highlight}/>
       <Overview area={area} rows={rows} filter={showIndicators} guide={()=>guide.current?.showModal()}/>

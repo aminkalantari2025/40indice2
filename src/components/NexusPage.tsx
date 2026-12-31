@@ -32,10 +32,10 @@ const tabs = [
   { label: 'دادهٔ آرا', icon: Layers },
 ]
 
-export function NexusPage() {
+export function NexusPage({ initialTab }: { initialTab?: number } = {}) {
   const [area, setArea] = useState<Area>({ ...initial, context: capital })
   const [findings] = useState<Findings>({})
-  const [tab, setTab] = useState(0)
+  const [tab, setTab] = useState(Math.min(Math.max(initialTab ?? 0, 0), tabs.length - 1))
   const [neighbors, setNeighbors] = useState<NeighborPoint[]>([])
   const rows = useMemo(() => reportFor(area, findings), [area, findings])
   const geographyId = area.id ? String(area.id) : null
