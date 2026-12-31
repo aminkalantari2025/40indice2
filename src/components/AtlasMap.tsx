@@ -91,6 +91,8 @@ export function AtlasMap({area,highlight}:{area:Area;highlight:Category|null}) {
         if(shape)map.fitBounds(shape.getBounds(),{padding:[Math.min(62,element.clientWidth*.1),Math.min(69,element.clientHeight*.14)],animate:false,maxZoom:17})
         else map.setView(center,13,{animate:false})
       }
+      // Leaflet needs an initial view to project the circle before reading its bounds.
+      if(!geo.outline.length&&shape)map.setView(center,15,{animate:false})
       fitMap.current()
       observer=new ResizeObserver(()=>fitMap.current())
       observer.observe(element)

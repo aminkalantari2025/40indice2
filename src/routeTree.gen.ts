@@ -10,12 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccessRouteImport } from './routes/access'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AtlasRouteImport } from './routes/atlas'
+import { Route as NeighborhoodRouteImport } from './routes/neighborhood'
 import { Route as NexusRouteImport } from './routes/nexus'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessRoute = AccessRouteImport.update({
+  id: '/access',
+  path: '/access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AtlasRoute = AtlasRouteImport.update({
@@ -23,40 +37,88 @@ const AtlasRoute = AtlasRouteImport.update({
   path: '/atlas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NeighborhoodRoute = NeighborhoodRouteImport.update({
+  id: '/neighborhood',
+  path: '/neighborhood',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NexusRoute = NexusRouteImport.update({
   id: '/nexus',
   path: '/nexus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/access': typeof AccessRoute
+  '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
+  '/neighborhood': typeof NeighborhoodRoute
   '/nexus': typeof NexusRoute
+  '/workspace': typeof WorkspaceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/access': typeof AccessRoute
+  '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
+  '/neighborhood': typeof NeighborhoodRoute
   '/nexus': typeof NexusRoute
+  '/workspace': typeof WorkspaceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/access': typeof AccessRoute
+  '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
+  '/neighborhood': typeof NeighborhoodRoute
   '/nexus': typeof NexusRoute
+  '/workspace': typeof WorkspaceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/atlas' | '/nexus'
+  fullPaths:
+    | '/'
+    | '/access'
+    | '/admin'
+    | '/atlas'
+    | '/neighborhood'
+    | '/nexus'
+    | '/workspace'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/atlas' | '/nexus'
-  id: '__root__' | '/' | '/atlas' | '/nexus'
+  to:
+    | '/'
+    | '/access'
+    | '/admin'
+    | '/atlas'
+    | '/neighborhood'
+    | '/nexus'
+    | '/workspace'
+  id:
+    | '__root__'
+    | '/'
+    | '/access'
+    | '/admin'
+    | '/atlas'
+    | '/neighborhood'
+    | '/nexus'
+    | '/workspace'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccessRoute: typeof AccessRoute
+  AdminRoute: typeof AdminRoute
   AtlasRoute: typeof AtlasRoute
+  NeighborhoodRoute: typeof NeighborhoodRoute
   NexusRoute: typeof NexusRoute
+  WorkspaceRoute: typeof WorkspaceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,11 +130,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/access': {
+      id: '/access'
+      path: '/access'
+      fullPath: '/access'
+      preLoaderRoute: typeof AccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atlas': {
       id: '/atlas'
       path: '/atlas'
       fullPath: '/atlas'
       preLoaderRoute: typeof AtlasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/neighborhood': {
+      id: '/neighborhood'
+      path: '/neighborhood'
+      fullPath: '/neighborhood'
+      preLoaderRoute: typeof NeighborhoodRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nexus': {
@@ -82,13 +165,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NexusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccessRoute: AccessRoute,
+  AdminRoute: AdminRoute,
   AtlasRoute: AtlasRoute,
+  NeighborhoodRoute: NeighborhoodRoute,
   NexusRoute: NexusRoute,
+  WorkspaceRoute: WorkspaceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { listCities } from '../lib/atlas.functions'
 import { normalize, type City } from '../lib/indicators'
+import { cleanCityId } from '../lib/cityId'
 
 type EntryKey = 'need' | 'can' | 'offer' | 'join'
 type EntryDef = { key: EntryKey; label: string; hint: string; icon: LucideIcon; tone: 'gold' | 'mint' }
@@ -70,6 +71,7 @@ export function SarzaminHome() {
   const [citiesState, setCitiesState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [realmQuery, setRealmQuery] = useState('')
   const [pop, setPop] = useState<'realm' | 'bell' | 'login' | null>(null)
   const [entry, setEntry] = useState<EntryDef | null>(null)
   const [entryText, setEntryText] = useState('')
@@ -101,7 +103,7 @@ export function SarzaminHome() {
   function goCity(id: string) {
     setSearchOpen(false)
     setPop(null)
-    navigate({ to: '/atlas', search: { city: id } })
+    navigate({ to: '/atlas', search: { city: cleanCityId(id) } })
   }
 
   function submitEntry(event: FormEvent) {
@@ -133,6 +135,9 @@ export function SarzaminHome() {
             <Link to="/atlas" hash="report">دانش و شواهد</Link>
             <Link to="/nexus" search={{ tab: 1 }}>آزمایشگاه پیشرفت</Link>
             <Link to="/nexus" search={{ tab: 0 }}>راهبردیار</Link>
+            <Link to="/workspace">مسیرهای سرزمین</Link>
+            <Link to="/access">حساب و دسترسی</Link>
+            <Link to="/admin">مدیریت سامانه</Link>
           </nav>
           <div className="sz-tools">
             <div className="sz-search" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setSearchOpen(false) }}>
@@ -234,13 +239,14 @@ export function SarzaminHome() {
             </div>
             <img className="sz-realm-map" src="/img/sarzamin/realm-map.webp" alt="نقشهٔ ایران با نشان محدودهٔ انتخاب‌شده" />
             <div className="sz-picker" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setPop(null) }}>
-              <button type="button" className="sz-realm-btn sz-pick" aria-expanded={pop === 'realm'} onClick={() => { ensureCities(); setPop(pop === 'realm' ? null : 'realm') }}>
+              <button type="button" className="sz-realm-btn sz-pick" aria-expanded={pop === 'realm'} onClick={() => { ensureCities(); setRealmQuery(''); setPop(pop === 'realm' ? null : 'realm') }}>
                 <span>انتخاب محدوده</span><ChevronDown />
               </button>
               {pop === 'realm' && <div className="sz-realm-drop">
+                <input aria-label="جست‌وجوی شهر" placeholder="نام شهر یا استان…" value={realmQuery} onChange={(event) => setRealmQuery(event.target.value)} />
                 {citiesState === 'loading' && <p className="sz-drop-note">در حال دریافت فهرست شهرها…</p>}
                 {citiesState === 'error' && <p className="sz-drop-note">فهرست شهرها در دسترس نیست. <Link to="/atlas">رفتن به اطلس</Link></p>}
-                {cities.map((city) => (
+                {cities.filter((city) => !realmQuery.trim() || normalize(city.name).includes(normalize(realmQuery)) || normalize(city.province).includes(normalize(realmQuery))).map((city) => (
                   <button type="button" key={city.id} onClick={() => goCity(city.id)}>
                     <span>{city.name}</span><small>{city.province}</small>
                   </button>

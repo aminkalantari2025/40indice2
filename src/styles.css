@@ -493,6 +493,56 @@ dialog::backdrop { background:#122e4266; backdrop-filter:blur(3px) }
   html { scroll-behavior:auto }
   * { transition:none!important }
 }
+/* Sarzamin main-path workspace */
+.sw-page { min-height:100vh; padding:24px max(18px,calc((100% - 1240px)/2)) 18px; color:#173b41; background:linear-gradient(155deg,#e8f5f2,#f5f8f6 48%,#e5f1ef); direction:rtl }
+.sw-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0 18px; border-bottom:1px solid #c9dcda; color:#587176; font-size:13px }
+.sw-brand { display:inline-flex; align-items:center; gap:8px; color:#075e5c; font-size:15px; font-weight:800 }
+.sw-intro { padding:38px 0 24px; max-width:760px }
+.sw-intro>span,.sw-feature>div>span,.sw-section-head>div>span { color:#aa7c2b; font-size:12px; font-weight:800 }
+.sw-intro h1 { margin:4px 0 8px; font-size:clamp(25px,4vw,38px); font-weight:900; color:#103e43 }
+.sw-intro p,.sw-feature p { color:#536b70; font-size:14px; line-height:2 }
+.sw-paths { display:flex; gap:9px; flex-wrap:wrap; padding-bottom:16px }
+.sw-paths button { display:flex; align-items:center; gap:8px; padding:10px 15px; border:1px solid #c8dcda; border-radius:12px; background:#ffffffb8; color:#36575d; font-weight:700 }
+.sw-paths button.active { color:white; background:#087870; border-color:#087870 }
+.sw-feature { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:132px; padding:20px 23px; border-radius:18px; border:1px solid #cbdedb; background:linear-gradient(110deg,#fff,#e2f3f0); box-shadow:0 5px 18px #164d4c0d }
+.sw-feature>div:first-child { max-width:720px }
+.sw-feature h2 { margin:3px 0 4px; font-size:22px }
+.sw-feature>a,.sw-note { display:flex; align-items:center; justify-content:center; gap:8px; flex:none; padding:11px 15px; border-radius:11px; background:#087870; color:white; font-size:13px; font-weight:750 }
+.sw-note { color:#74541c; background:#fcf3dc; border:1px solid #ebd49c }
+.sw-screen-list { padding:32px 0 10px }
+.sw-section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:15px; color:#98702c }
+.sw-section-head h2 { margin-top:3px; color:#173b41; font-size:21px }
+.sw-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+.sw-grid article { min-height:146px; padding:15px; border:1px solid #d1e0dd; border-radius:14px; background:#ffffffc7 }
+.sw-grid article>svg { color:#087870 }
+.sw-grid h3 { margin:6px 0 2px; font-size:15px }
+.sw-grid p { min-height:38px; color:#64787b; font-size:12px; line-height:1.8 }
+.sw-grid a,.sw-grid small { display:inline-flex; align-items:center; gap:5px; margin-top:8px; color:#087870; font-size:12px; font-weight:750 }
+.sw-grid small { color:#8d6a27 }
+.sw-footer { display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-top:20px; padding-top:13px; border-top:1px solid #cadbd9; font-size:12px }
+.sw-footer span { margin-inline-start:auto; color:#64787b }
+.sz-realm-drop input { width:100%; padding:7px 9px; margin-bottom:5px; border:1px solid #bdd9d8; border-radius:8px; background:white; color:#0a333a; font:inherit; font-size:13px }
+@media(max-width:800px) { .sw-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .sw-feature { align-items:flex-start; flex-direction:column } }
+@media(max-width:480px) { .sw-page { padding-inline:14px } .sw-header { align-items:flex-start; flex-direction:column } .sw-paths { display:grid; grid-template-columns:1fr 1fr } .sw-paths button { justify-content:center; padding:9px 7px; font-size:12px } .sw-grid { grid-template-columns:1fr } .sw-grid article { min-height:0 } .sw-footer span { margin-inline-start:0 } }
+/* Read-only access and administration views */
+.sw-detail-grid,.sw-admin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px }
+.sw-detail-card,.sw-admin-card { display:flex; align-items:flex-start; gap:13px; padding:18px; border:1px solid #d1e0dd; border-radius:15px; background:#ffffffd9 }
+.sw-detail-icon { display:grid; place-items:center; width:42px; height:42px; flex:none; border-radius:12px; color:#087870; background:#e4f3ef }
+.sw-detail-card h2,.sw-admin-card h2,.sw-admin-note h2 { margin:0 0 5px; color:#173b41; font-size:16px }
+.sw-detail-card p,.sw-admin-card p { margin:0 0 7px; color:#64787b; font-size:13px; line-height:1.9 }
+.sw-detail-card a { font-size:13px; font-weight:750 }
+.sw-status { display:inline-block; padding:3px 9px; border-radius:999px; color:#75571c; background:#fcf3dc; font-size:11px }
+.sw-readonly { display:flex; align-items:flex-start; gap:12px; margin:4px 0 16px; padding:15px 18px; border:1px solid #ebd49c; border-radius:14px; color:#74541c; background:#fcf3dc }
+.sw-readonly>svg { margin-top:3px; flex:none }
+.sw-readonly strong { display:block; font-size:14px }
+.sw-readonly p { margin-top:3px; color:#6d6045; font-size:13px; line-height:1.9 }
+.sw-admin-card { display:block }
+.sw-admin-top { display:flex; align-items:center; justify-content:space-between; color:#087870; margin-bottom:11px }
+.sw-admin-top span { padding:2px 9px; border-radius:999px; color:#75571c; background:#fcf3dc; font-size:11px; font-weight:700 }
+.sw-admin-state { display:flex; align-items:center; gap:6px; padding-top:9px; border-top:1px solid #e5eeeb; color:#64787b; font-size:12px }
+.sw-admin-note { margin-top:15px; padding:17px 20px; border:1px solid #d1e0dd; border-radius:15px; background:#ffffffb8 }
+.sw-admin-note ul { margin:8px 0 0; padding-inline-start:20px; color:#536b70; font-size:13px; line-height:2 }
+@media(max-width:560px) { .sw-detail-grid,.sw-admin-grid { grid-template-columns:1fr } }
 /* ===== Sarzamin Home ===== */
 .sz-page { min-height:100vh; color:#f2fbfb; background:linear-gradient(180deg,#0a444c 0%,#155a62 22%,#216d74 46%,#2f8288 66%,#69b0b5 85%,#a3ccd1 100%); overflow-x:hidden }
 .sz-nav { position:relative; z-index:30; background:#05343c; border-bottom:1px solid #ffffff14 }

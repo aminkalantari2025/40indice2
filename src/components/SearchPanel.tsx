@@ -3,6 +3,7 @@ import { Building2, Check, ChevronDown, Map as MapIcon, MapPin, Search, type Luc
 import { getCity, getDistrict, listCities, listDistricts } from '../lib/atlas.functions'
 import { initial } from '../lib/initial'
 import { normalize, number, type Area, type City, type Entry } from '../lib/indicators'
+import { cleanCityId } from '../lib/cityId'
 
 type Option = { id:string; name:string; hint?:string }
 
@@ -90,7 +91,8 @@ export function SearchPanel({area,select,initialCityId}:{area:Area; select:(area
   },[area])
   useEffect(()=>{
     if(!initialCityId||!cities.length)return
-    const match=cities.find(city=>city.id===initialCityId)
+    const normalizedId=cleanCityId(initialCityId)
+    const match=cities.find(city=>city.id===normalizedId)
     if(!match)return
     setProvince(match.province);setCityId(match.id);setEntryId(0);setEntries([]);setError('')
   },[initialCityId,cities])
