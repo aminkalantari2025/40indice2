@@ -70,7 +70,7 @@ const db = new Client({ host: '127.0.0.1', port, user: 'postgres', database: 'at
 await db.connect()
 const loaded = await db.query("select coalesce((select count(*) from cities), 0) as n").catch(() => ({ rows: [{ n: 0 }] }))
 if (!Number(loaded.rows[0].n)) {
-  const migrations = path.join(root, 'netlify/database/migrations')
+  const migrations = path.join(root, 'db/migrations')
   const entries = fs.readdirSync(migrations).sort()
   const files = []
   for (const entry of entries) {
@@ -105,7 +105,7 @@ console.log('Starting dev server on http://localhost:3000')
 const server = spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), 'dev', '--port', '3000', '--host', '0.0.0.0'], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, ATLAS_DB_URL: url, NETLIFY_DB_URL: url, NETLIFY_DB_DRIVER: 'server' },
+  env: { ...process.env, ATLAS_DB_URL: url },
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill(signal))
 server.on('exit', code => process.exit(code ?? 0))
