@@ -387,6 +387,76 @@ function validateNarrative(input: unknown): NarrativeInput {
   return { city, area, context }
 }
 
+interface NeighborhoodInterventionInput {
+  districtId: number
+  districtName: string
+  cityName: string
+  title: string
+  problem: string
+  category: string
+}
+
+function validateNeighborhoodIntervention(input: unknown): NeighborhoodInterventionInput {
+  if (!input || typeof input !== 'object') throw new Error('Invalid input')
+  const v = input as Record<string, unknown>
+  const districtId = typeof v.districtId === 'number' && Number.isSafeInteger(v.districtId) && v.districtId > 0 ? v.districtId : 0
+  if (!districtId) throw new Error('Invalid district')
+  const districtName = typeof v.districtName === 'string' ? v.districtName.slice(0, 120) : ''
+  const cityName = typeof v.cityName === 'string' ? v.cityName.slice(0, 120) : ''
+  const title = typeof v.title === 'string' ? v.title.slice(0, 200) : ''
+  const problem = typeof v.problem === 'string' ? v.problem.slice(0, 2000) : ''
+  const category = typeof v.category === 'string' ? v.category.slice(0, 80) : ''
+  if (!title || !problem) throw new Error('Incomplete intervention')
+  return { districtId, districtName, cityName, title, problem, category }
+}
+
+export const createNeighborhoodIntervention = createServerFn({ method: 'POST' })
+  .validator(validateNeighborhoodIntervention)
+  .handler(async ({ data }) => {
+    const { db } = await import('../../db')
+    const location = data.districtName ? `${data.districtName}، ${data.cityName}` : String(data.districtId)
+    const id = `ivt-${crypto.randomUUID()}`
+    await db.insert(nexusInterventions).values({
+      id,
+      title: data.title,
+      problem: data.problem,
+      bottleneckId: '',
+      capitalId: 'human',
+      location,
+      targetGroup: 'ساکنان محله',
+      affectedPopulation: null,
+      causalHypothesis: '',
+      theoryOfChange: '',
+      mechanism: '',
+      responsible: '',
+      partners: [],
+      authority: [],
+      financialSource: '',
+      humanResources: '',
+      legalNeeds: '',
+      capitalCost: null,
+      maintenanceCost: null,
+      durationMonths: null,
+      dependencies: [],
+      baseline: '',
+      outputIndicator: '',
+      outcomeIndicator: '',
+      impactIndicator: '',
+      targetDate: '',
+      risks: [],
+      sideEffects: [],
+      stopRule: '',
+      successCriteria: '',
+      scaleRule: '',
+      adjustRule: '',
+      endRule: '',
+      lesson: '',
+      status: 'پیشنهادی',
+      effects: {},
+    })
+    return { saved: true, id, location }
+  })
+
 export const enrichNexusNarrative = createServerFn({ method: 'POST' })
   .validator(validateNarrative)
   .handler(async ({ data }) => {

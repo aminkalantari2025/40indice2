@@ -5,6 +5,7 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Toolti
 import { Activity, AlertTriangle, BarChart3, Bell, BookOpen, Building2, ChevronLeft, ClipboardCheck, Database, FileJson, FileSpreadsheet, FolderPlus, HeartPulse, Landmark, Layers, List, MapPin, Network, Pencil, Printer, Search, UserRound } from 'lucide-react'
 import { AtlasMap } from '../components/AtlasMap'
 import { getDistrict, listCities, listDistricts } from '../lib/atlas.functions'
+import { createNeighborhoodIntervention } from '../lib/nexus.functions'
 import { initial } from '../lib/initial'
 import { download, geoDownload, reportFor } from '../lib/indicators'
 import { categories, demographicFields, type City, type District, type Entry } from '../lib/indicators'
@@ -59,6 +60,7 @@ function Neighborhood() {
   const [mapError, setMapError] = useState(false)
   const [showLiveMap, setShowLiveMap] = useState(false)
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('map')
+  const [interventionStatus, setInterventionStatus] = useState('')
 
   useEffect(() => {
     let active = true
@@ -115,6 +117,25 @@ function Neighborhood() {
   const cityName = cities.find((item) => item.id === city)?.name
   const districtName = entries.find((item) => item.id === districtId)?.name
   const title = area ? [area.name, area.city].join('، ') : [districtName, cityName].filter(Boolean).join('، ')
+  async function createIntervention(categoryLabel: string) {
+    if (!area || !districtId) return
+    setInterventionStatus('در حال ثبت...')
+    try {
+      const result = await createNeighborhoodIntervention({
+        data: {
+          districtId,
+          districtName: area.name,
+          cityName: area.city,
+          title: `شکاف خدمات: ${categoryLabel} در ${area.name}`,
+          problem: `در محلهٔ ${area.name} (شهر ${area.city}) خدمت «${categoryLabel}» ثبت نشده یا کم است. نیاز به مداخله.`,
+          category: categoryLabel,
+        },
+      })
+      setInterventionStatus(result.saved ? `مداخله ثبت شد: ${result.location}` : 'ثبت نشد')
+    } catch {
+      setInterventionStatus('خطا در ثبت مداخله')
+    }
+  }
 
   return <main className="nh-page" dir="rtl">
     <header className="nh-header">
@@ -240,7 +261,8 @@ function Neighborhood() {
 
       <section className="nh-quality nh-panel">
         <div className="nh-quality-heading"><h2><BarChart3 /> خدمات ثبت‌شده در اطلس</h2><small>{totalPlaces.toLocaleString('fa-IR')} نقطهٔ خدمت</small></div>
-        <ul>{keyServices.map(({ key, label, icon: Icon, count }) => <li key={key} className={count === 0 ? 'nh-warning' : ''}><Icon size={29} />{label}<span aria-label={count === 0 ? 'ثبت نشده' : count.toLocaleString('fa-IR') + ' مورد'}>{count === 0 ? '⚠' : count.toLocaleString('fa-IR')}</span></li>)}</ul>
+        <ul>{keyServices.map(({ key, label, icon: Icon, count }) => <li key={key} className={count === 0 ? 'nh-warning' : ''}><Icon size={29} />{label}<span aria-label={count === 0 ? 'ثبت نشده' : count.toLocaleString('fa-IR') + ' مورد'}>{count === 0 ? '⚠' : count.toLocaleString('fa-IR')}</span>{count === 0 && <button type="button" className="nh-intervention-btn" onClick={() => createIntervention(label)}>ایجاد مداخله</button>}</li>)}</ul>
+        {interventionStatus && <p role="status" className="nh-intervention-status">{interventionStatus}</p>}
         <div className="nh-actions">
           <button type="button" className="nh-gold" disabled title="نیازمند مجوز"><FolderPlus size={22} /> ایجاد پرونده</button>
           <button type="button" onClick={() => window.print()}><Printer size={21} /> گزارش چاپی</button>

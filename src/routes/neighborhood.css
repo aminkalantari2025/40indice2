@@ -193,6 +193,8 @@
 .nh-quality li.nh-warning { background: #f7e8b9; }
 .nh-quality li.nh-warning svg { color: var(--nh-gold); }
 .nh-quality li.nh-warning span { background: #845100; }
+.nh-intervention-btn { margin-top: 4px; padding: 3px 8px; border: 1px solid #a7822b; border-radius: 8px; background: linear-gradient(#fff4ce,#e4c36a); font-size: 11px; font-weight: 800; cursor: pointer; }
+.nh-intervention-status { margin-top: 6px; font-size: 13px; color: #032e39; }
 .nh-actions { display: grid; gap: 7px; min-width: 125px; }
 .nh-actions button { display: flex; justify-content: center; align-items: center; gap: 7px; color: var(--nh-ink); padding: 7px; font-weight: 800; }
 .nh-actions button:not(:disabled) { cursor: pointer; }
