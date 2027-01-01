@@ -1,11 +1,16 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
-import { Accessibility, Activity, AlertTriangle, BarChart3, Bell, BookOpen, Building2, ChevronLeft, ClipboardCheck, Database, FolderPlus, HandHeart, HeartPulse, IdCard, Landmark, Layers, List, MapPin, Network, Pencil, Printer, Search, Settings, Star, UserRound, UsersRound } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Bar } from 'react-chartjs-2'
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js'
+import { Accessibility, Activity, AlertTriangle, BarChart3, Bell, BookOpen, Building2, ChevronLeft, ClipboardCheck, Database, FileJson, FileSpreadsheet, FolderPlus, HandHeart, HeartPulse, Landmark, Layers, List, MapPin, Network, Pencil, Printer, Search, UserRound, UsersRound } from 'lucide-react'
 import { AtlasMap } from '../components/AtlasMap'
 import { getDistrict, listCities, listDistricts } from '../lib/atlas.functions'
 import { initial } from '../lib/initial'
-import { categories, type City, type District, type Entry } from '../lib/indicators'
+import { download, geoDownload, reportFor } from '../lib/indicators'
+import { categories, demographicFields, type City, type District, type Entry } from '../lib/indicators'
 import './neighborhood.css'
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 export const Route = createFileRoute('/neighborhood')({
   head: () => ({ meta: [{ title: 'محله‌نگار | سرزمین هوشمند من' }] }),
@@ -13,14 +18,6 @@ export const Route = createFileRoute('/neighborhood')({
 })
 
 const abbasabad = { cityId: '1000004001105', districtId: 9914 }
-
-const groups = [
-  { title: 'شناسنامه تشکل‌ها', icon: IdCard, detail: 'شورای محله و خیریهٔ محلی' },
-  { title: 'هسته‌های فعال', icon: UsersRound, detail: 'گروه داوطلبان سلامت سالمندان' },
-  { title: 'ظرفیت‌های راکد', icon: Settings, detail: 'فضای پیشنهادی برای نشست‌های محله' },
-  { title: 'روابط و وابستگی‌ها', icon: Network, detail: 'همکاری مرکز سلامت با شورای محله' },
-  { title: 'خلأهای محله', icon: AlertTriangle, detail: 'نیاز به بررسی مسیر پیاده تا مرکز سلامت' },
-]
 
 const actors = [
   { title: 'شورای محله', icon: UsersRound, x: 50, y: 15 },
@@ -32,18 +29,11 @@ const actors = [
   { title: 'خانه سالمندان', icon: UsersRound, x: 20, y: 27 },
 ]
 
-const quality = [
-  { title: 'ظرفیت', icon: Layers },
-  { title: 'دسترسی', icon: MapPin, warning: true },
-  { title: 'قابلیت استفاده', icon: Accessibility },
-  { title: 'تجربه', icon: Star },
-  { title: 'پیامد', icon: Activity },
-]
-
 const tabs = [
   { id: 'map', title: 'نقشه محله', icon: MapPin },
   { id: 'network', title: 'شبکه روابط', icon: Network },
   { id: 'list', title: 'فهرست', icon: List },
+  { id: 'stats', title: 'آمار و نمودار', icon: BarChart3 },
 ] as const
 
 function SampleBadge() {
@@ -105,9 +95,27 @@ function Neighborhood() {
     return () => { active = false }
   }, [districtId])
 
+  const places = area?.geography?.places ?? []
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {}
+    for (const place of places) counts[place[0]] = (counts[place[0]] ?? 0) + 1
+    return Object.entries(counts)
+      .map(([kind, count]) => ({ kind: kind as keyof typeof categories, count, label: categories[kind as keyof typeof categories] }))
+      .sort((a, b) => b.count - a.count)
+  }, [places])
+  const totalPlaces = places.length
+  const keyServices = useMemo(() => [
+    { key: 'health', label: 'درمان و داروخانه', icon: HeartPulse, count: places.filter(p => p[0] === 'health').length },
+    { key: 'park', label: 'پارک و باغ', icon: Activity, count: places.filter(p => p[0] === 'park').length },
+    { key: 'education', label: 'آموزش', icon: BookOpen, count: places.filter(p => p[0] === 'education').length },
+    { key: 'transit', label: 'حمل‌ونقل', icon: MapPin, count: places.filter(p => p[0] === 'transit').length },
+    { key: 'market', label: 'فروشگاه و نانوایی', icon: Building2, count: places.filter(p => p[0] === 'market').length },
+    { key: 'worship', label: 'عبادتگاه', icon: Landmark, count: places.filter(p => p[0] === 'worship').length },
+    { key: 'safety', label: 'پلیس و آتش‌نشانی', icon: AlertTriangle, count: places.filter(p => p[0] === 'safety').length },
+    { key: 'food', label: 'غذا و نوشیدنی', icon: Activity, count: places.filter(p => p[0] === 'food').length },
+  ], [places])
   const isAbbasabad = city === abbasabad.cityId && districtId === abbasabad.districtId
   const showScenario = isAbbasabad && !showLiveMap
-  const places = area?.geography?.places ?? []
   const cityName = cities.find((item) => item.id === city)?.name
   const districtName = entries.find((item) => item.id === districtId)?.name
   const title = area ? [area.name, area.city].join('، ') : [districtName, cityName].filter(Boolean).join('، ')
@@ -172,10 +180,10 @@ function Neighborhood() {
       <aside className="nh-atlas nh-panel">
         <h2><Layers /> اطلس اجتماعی محله</h2>
         <div className="nh-groups">
-          {groups.map(({ title: name, icon: Icon, detail }) => <details key={name}>
-            <summary><Icon />{name}<ChevronLeft size={18} /></summary>
-            <p>{detail} <small>· نمونه</small></p>
-          </details>)}
+          {categoryCounts.length ? categoryCounts.map(({ kind, label, count }) => <details key={kind}>
+            <summary><Layers />{label}<span className="nh-count">{count.toLocaleString('fa-IR')}</span><ChevronLeft size={18} /></summary>
+            <p>تعداد ثبت‌شده در اطلس: {count.toLocaleString('fa-IR')} نقطه. <small>· دادهٔ واقعی</small></p>
+          </details>) : <p className="nh-map-message">دادهٔ خدمات برای این محله ثبت نشده است.</p>}
         </div>
         <button type="button" className="nh-gold" disabled title="نیازمند مجوز"><Pencil /> ثبت مشاهده</button>
       </aside>
@@ -199,6 +207,27 @@ function Neighborhood() {
           <h3>مکان‌های ثبت‌شده در اطلس</h3>
           {places.length ? <ul>{places.map(([kind, name, lon, lat], index) => <li key={index}>{name || 'بدون نام'} <small>{categories[kind]}</small><a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`} target="_blank" rel="noreferrer" aria-label={'مشاهدهٔ ' + (name || categories[kind]) + ' روی نقشه'}><MapPin size={17} /></a></li>)}</ul> : <p>مکانی برای نمایش در فهرست موجود نیست.</p>}
         </div>}
+        {tab === 'stats' && <div className="nh-stats-view">
+          <h3>توزیع خدمات محله</h3>
+          {categoryCounts.length ? <div className="nh-chart"><Bar data={{
+            labels: categoryCounts.map(c => c.label),
+            datasets: [{ label: 'تعداد', data: categoryCounts.map(c => c.count), backgroundColor: '#007681' }]
+          }} options={{ responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }} /></div> : <p>داده‌ای برای نمایش نمودار موجود نیست.</p>}
+          <div className="nh-demographics">
+            <h3>اطلاعات جمعیتی و هندسی</h3>
+            <ul>
+              <li>جمعیت برآوردی: {area?.geography?.population != null ? area.geography.population.toLocaleString('fa-IR') : '—'}</li>
+              <li>مساحت: {area?.geography?.area != null ? area.geography.area.toLocaleString('fa-IR', { maximumFractionDigits: 2 }) + ' کیلومتر مربع' : '—'}</li>
+              <li>منبع هندسه: {area?.geography?.source ?? '—'}</li>
+              <li>تعداد نقاط خدمت: {totalPlaces.toLocaleString('fa-IR')}</li>
+              {area?.geography?.demographics && Object.entries(area.geography.demographics).map(([k, v]) => v != null ? <li key={k}>{(k in demographicFields ? demographicFields[k as keyof typeof demographicFields] : k)}: {Number(v).toLocaleString('fa-IR')}</li> : null)}
+            </ul>
+          </div>
+          <div className="nh-export-actions">
+            <button type="button" onClick={() => { if (area) download(area, reportFor(area, {} as any)) }}><FileSpreadsheet size={18} /> خروجی CSV</button>
+            <button type="button" onClick={() => { if (area) geoDownload(area) }}><FileJson size={18} /> خروجی GeoJSON</button>
+          </div>
+        </div>}
       </section>
 
       <aside className="nh-social nh-panel">
@@ -214,8 +243,8 @@ function Neighborhood() {
       </aside>
 
       <section className="nh-quality nh-panel">
-        <div className="nh-quality-heading"><h2><BarChart3 /> کیفیت دسترسی</h2><small>ارزیابی نمونه</small></div>
-        <ul>{quality.map(({ title: name, icon: Icon, warning }) => <li key={name} className={warning ? 'nh-warning' : ''}><Icon size={29} />{name}<span aria-label={warning ? 'نیازمند بررسی' : 'مطلوب'}>{warning ? '⚠' : '✓'}</span></li>)}</ul>
+        <div className="nh-quality-heading"><h2><BarChart3 /> خدمات ثبت‌شده در اطلس</h2><small>{totalPlaces.toLocaleString('fa-IR')} نقطهٔ خدمت</small></div>
+        <ul>{keyServices.map(({ key, label, icon: Icon, count }) => <li key={key} className={count === 0 ? 'nh-warning' : ''}><Icon size={29} />{label}<span aria-label={count === 0 ? 'ثبت نشده' : count.toLocaleString('fa-IR') + ' مورد'}>{count === 0 ? '⚠' : count.toLocaleString('fa-IR')}</span></li>)}</ul>
         <div className="nh-actions">
           <button type="button" className="nh-gold" disabled title="نیازمند مجوز"><FolderPlus size={22} /> ایجاد پرونده</button>
           <button type="button" onClick={() => window.print()}><Printer size={21} /> گزارش چاپی</button>

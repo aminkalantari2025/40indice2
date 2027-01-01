@@ -168,6 +168,14 @@
 .nh-health-title span { margin-inline-start: auto; border-radius: 18px; background: #f6e5ad; padding: 3px 8px; font-size: 12px; white-space: nowrap; }
 .nh-health > button { width: 100%; margin-top: 5px; }
 .nh-network-view, .nh-place-list { padding: 9px; }
+.nh-stats-view { padding: 9px; display: grid; gap: 12px; }
+.nh-stats-view h3 { margin: 0 0 6px; font-size: clamp(16px, 1.6vw, 24px); font-weight: 850; }
+.nh-chart { max-height: 320px; background: #f3fafb; border: 1px solid #a9d2d8; border-radius: 13px; padding: 8px; }
+.nh-demographics ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.nh-demographics li { padding: 6px 8px; background: #f3fafb; border: 1px solid #a9d2d8; border-radius: 9px; font-size: 14px; }
+.nh-export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.nh-export-actions button { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid #a7822b; border-radius: 10px; background: linear-gradient(#fff4ce,#e4c36a); font-weight: 800; cursor: pointer; }
+.nh-count { margin-inline-start: auto; padding: 2px 8px; border-radius: 12px; background: #007681; color: white; font-size: 12px; }
 .nh-network-view .nh-network { max-width: 470px; margin: auto; }
 .nh-place-list { max-height: 420px; overflow: auto; }
 .nh-place-list ul { list-style: none; padding: 0; margin: 8px 0 0; }
