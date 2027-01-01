@@ -129,6 +129,9 @@ function Neighborhood() {
           title: `شکاف خدمات: ${categoryLabel} در ${area.name}`,
           problem: `در محلهٔ ${area.name} (شهر ${area.city}) خدمت «${categoryLabel}» ثبت نشده یا کم است. نیاز به مداخله.`,
           category: categoryLabel,
+          population: area.geography?.population ?? null,
+          totalPlaces,
+          missingCount: 0,
         },
       })
       setInterventionStatus(result.saved ? `مداخله ثبت شد: ${result.location}` : 'ثبت نشد')

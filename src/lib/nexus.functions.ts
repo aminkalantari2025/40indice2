@@ -394,6 +394,9 @@ interface NeighborhoodInterventionInput {
   title: string
   problem: string
   category: string
+  population: number | null
+  totalPlaces: number
+  missingCount: number
 }
 
 function validateNeighborhoodIntervention(input: unknown): NeighborhoodInterventionInput {
@@ -406,8 +409,11 @@ function validateNeighborhoodIntervention(input: unknown): NeighborhoodIntervent
   const title = typeof v.title === 'string' ? v.title.slice(0, 200) : ''
   const problem = typeof v.problem === 'string' ? v.problem.slice(0, 2000) : ''
   const category = typeof v.category === 'string' ? v.category.slice(0, 80) : ''
+  const population = typeof v.population === 'number' && Number.isFinite(v.population) ? v.population : null
+  const totalPlaces = typeof v.totalPlaces === 'number' && Number.isFinite(v.totalPlaces) ? v.totalPlaces : 0
+  const missingCount = typeof v.missingCount === 'number' && Number.isFinite(v.missingCount) ? v.missingCount : 0
   if (!title || !problem) throw new Error('Incomplete intervention')
-  return { districtId, districtName, cityName, title, problem, category }
+  return { districtId, districtName, cityName, title, problem, category, population, totalPlaces, missingCount }
 }
 
 export const createNeighborhoodIntervention = createServerFn({ method: 'POST' })
@@ -416,40 +422,44 @@ export const createNeighborhoodIntervention = createServerFn({ method: 'POST' })
     const { db } = await import('../../db')
     const location = data.districtName ? `${data.districtName}، ${data.cityName}` : String(data.districtId)
     const id = `ivt-${crypto.randomUUID()}`
+    const population = data.population
+    const affected = population ?? null
+    const service = data.category
+    const targetDate = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
     await db.insert(nexusInterventions).values({
       id,
       title: data.title,
       problem: data.problem,
-      bottleneckId: '',
+      bottleneckId: `nh-${data.districtId}-${service}`,
       capitalId: 'human',
       location,
-      targetGroup: 'ساکنان محله',
-      affectedPopulation: null,
-      causalHypothesis: '',
-      theoryOfChange: '',
-      mechanism: '',
-      responsible: '',
-      partners: [],
+      targetGroup: 'ساکنان محله، به‌ویژه گروه‌های آسیب‌پذیر',
+      affectedPopulation: affected,
+      causalHypothesis: `کمبود خدمت «${service}» در محلهٔ ${data.districtName} می‌تواند دسترسی ساکنان را کاهش دهد و به شکاف‌های اجتماعی دامن بزند.`,
+      theoryOfChange: `اگر خدمت «${service}» به‌صورت محلی فراهم شود، دسترسی ساکنان بهبود می‌یابد و پیامدهای اجتماعی مثبت افزایش می‌یابد.`,
+      mechanism: `شناسایی مکان مناسب، تأمین منابع، و ارائهٔ خدمت «${service}» با مشارکت محلی.`,
+      responsible: 'شورای محله و شهرداری',
+      partners: ['شورای محله', 'شهرداری', 'مرکز سلامت'],
       authority: [],
-      financialSource: '',
-      humanResources: '',
-      legalNeeds: '',
+      financialSource: 'بودجهٔ شهرداری و مشارکت خیریه',
+      humanResources: 'داوطلبان محلی و کارشناسان شهرداری',
+      legalNeeds: 'مجوز شهرداری برای استقرار خدمت',
       capitalCost: null,
       maintenanceCost: null,
-      durationMonths: null,
+      durationMonths: 6,
       dependencies: [],
-      baseline: '',
-      outputIndicator: '',
-      outcomeIndicator: '',
-      impactIndicator: '',
-      targetDate: '',
-      risks: [],
-      sideEffects: [],
-      stopRule: '',
-      successCriteria: '',
-      scaleRule: '',
-      adjustRule: '',
-      endRule: '',
+      baseline: `شمار ثبت‌شدهٔ «${service}» در اطلس: ${data.missingCount} (از ${data.totalPlaces} نقطهٔ خدمت).`,
+      outputIndicator: `تعداد نقاط «${service}» در محله`,
+      outcomeIndicator: 'رضایت ساکنان و دسترسی به خدمت',
+      impactIndicator: 'کاهش شکاف دسترسی در محله',
+      targetDate,
+      risks: ['کمبود بودجه', 'مقاومت محلی', 'تأخیر در مجوز'],
+      sideEffects: ['افزایش ترافیک محلی', 'نیاز به نگهداری'],
+      stopRule: 'در صورت عدم بهبود شاخص دسترسی پس از ۶ ماه، توقف و بازنگری.',
+      successCriteria: 'افزایش دسترسی به خدمت و رضایت ساکنان بالای ۷۰٪.',
+      scaleRule: 'در صورت موفقیت، گسترش به محله‌های مشابه.',
+      adjustRule: 'تنظیم بر اساس بازخورد ساکنان و دادهٔ اطلس.',
+      endRule: 'پس از پایداری خدمت و انتقال به مدیریت محلی.',
       lesson: '',
       status: 'پیشنهادی',
       effects: {},
