@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { ChevronDown, Expand, Layers, LocateFixed, MapPinned, Minus, Plus, X } from 'lucide-react'
 import 'leaflet/dist/leaflet.css'
 import type { Map as LeafletMap, LayerGroup, LatLngTuple } from 'leaflet'
@@ -36,7 +36,7 @@ export function AtlasMap({area,highlight}:{area:Area;highlight:Category|null}) {
     import('leaflet').then(leaflet=>{
       if(!active)return
       const center=latLng(geo.point)
-      const map=leaflet.map(element,{attributionControl:false,zoomControl:false,zoomSnap:0.1,minZoom:5,maxZoom:19,scrollWheelZoom:false})
+      const map=leaflet.map(element,{attributionControl:false,zoomControl:false,zoomSnap:0.1,minZoom:5,maxZoom:19,scrollWheelZoom:false,keyboard:false})
       api.current=map
       const base=leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'street-tiles'})
       base.on('tileerror',()=>{if(active)setFailed(true)})
@@ -119,12 +119,28 @@ export function AtlasMap({area,highlight}:{area:Area;highlight:Category|null}) {
     window.addEventListener('keydown',escape)
     return ()=>{window.removeEventListener('keydown',escape);document.body.classList.remove('map-open')}
   },[expanded,menu])
+  function onMapKey(event:ReactKeyboardEvent<HTMLDivElement>){
+    const map=api.current
+    if(!map)return
+    const step=90
+    switch(event.key){
+      case 'ArrowUp': map.panBy([0,-step],{animate:false});break
+      case 'ArrowDown': map.panBy([0,step],{animate:false});break
+      case 'ArrowLeft': map.panBy([-step,0],{animate:false});break
+      case 'ArrowRight': map.panBy([step,0],{animate:false});break
+      case '+': case '=': map.zoomIn();break
+      case '-': case '_': map.zoomOut();break
+      case 'Home': fitMap.current();break
+      default: return
+    }
+    event.preventDefault()
+  }
   if(!geo)return <div className="empty-map panel"><MapPinned size={38}/><h3>برای این شهر مختصات پیدا نشد</h3><p>نام و شهرستان در فهرست شهرها ثبت شده‌اند.</p></div>
   const available=(Object.keys(categories) as Category[]).filter(kind=>geo.places.some(place=>place[0]===kind))
   const hasShape=Boolean(geo.outline.length||area.id)
   return <div className="map-space" id="map">
     <section className={`map-box ${expanded?'expanded':''}`} aria-label={'نقشهٔ '+area.name}>
-      <div className="map-canvas" dir="ltr" ref={container} onClick={()=>setMenu(false)}/>
+      <div className="map-canvas" dir="ltr" ref={container} role="application" tabIndex={0} aria-label={`نقشهٔ تعاملی ${area.name}. با کلیدهای جهت‌دار جابه‌جا شوید، با + و - بزرگ و کوچک کنید و با Home به محدودهٔ محله برگردید.`} onKeyDown={onMapKey} onClick={()=>setMenu(false)}/>
       <div className="tools">
         <button onClick={()=>setExpanded(!expanded)} aria-label={expanded?'بستن تمام‌صفحه':'نقشهٔ تمام‌صفحه'}>{expanded?<X/>:<Expand/>}</button>
         <div><button aria-label="بزرگ‌نمایی" onClick={()=>api.current?.zoomIn()}><Plus/></button><button aria-label="کوچک‌نمایی" onClick={()=>api.current?.zoomOut()}><Minus/></button></div>

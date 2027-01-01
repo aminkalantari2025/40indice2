@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Bar } from 'react-chartjs-2'
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js'
 import { Activity, AlertTriangle, BarChart3, Bell, BookOpen, Building2, ChevronLeft, ClipboardCheck, Database, FileJson, FileSpreadsheet, FolderPlus, HeartPulse, Landmark, Layers, List, MapPin, Network, Pencil, Printer, Search, UserRound } from 'lucide-react'
@@ -38,7 +38,8 @@ function SocialNetwork({ counts }: { counts: { label: string; count: number }[] 
     const radius = 38
     return { ...item, x: 50 + radius * Math.cos(angle), y: 55 + radius * Math.sin(angle) }
   })
-  return <div className="nh-network" role="img" aria-label="شبکهٔ خدمات محله بر اساس دادهٔ واقعی اطلس">
+  const summary = top.map(({ label, count }) => `${label} ${count.toLocaleString('fa-IR')}`).join('، ')
+  return <div className="nh-network" role="img" aria-label={`شبکهٔ خدمات محله بر اساس دادهٔ واقعی اطلس: ${summary}`}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {nodes.map(({ label, x, y }) => <line key={label} x1="50" y1="55" x2={x} y2={y} />)}
     </svg>
@@ -66,6 +67,18 @@ function Neighborhood() {
   const [obsCategory, setObsCategory] = useState('')
   const [obsStatus, setObsStatus] = useState('')
   const [observations, setObservations] = useState<{ id: string; note: string; category: string | null; createdAt: string }[]>([])
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  function onTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
+    let next = -1
+    if (event.key === 'ArrowLeft') next = (index + 1) % tabs.length
+    else if (event.key === 'ArrowRight') next = (index - 1 + tabs.length) % tabs.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = tabs.length - 1
+    if (next < 0) return
+    event.preventDefault()
+    setTab(tabs[next].id)
+    tabRefs.current[next]?.focus()
+  }
 
   useEffect(() => {
     let active = true
@@ -261,9 +274,10 @@ function Neighborhood() {
       </aside>
 
       <section className="nh-map nh-panel" aria-label="نمای محله">
-        <div className="nh-tabs" aria-label="نماهای محله">
-          {tabs.map(({ id, title: label, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon size={23} />{label}</button>)}
+        <div className="nh-tabs" role="tablist" aria-label="نماهای محله">
+          {tabs.map(({ id, title: label, icon: Icon }, index) => <button key={id} type="button" role="tab" id={`nh-tab-${id}`} aria-selected={tab === id} aria-controls={`nh-panel-${id}`} tabIndex={tab === id ? 0 : -1} ref={(el) => { tabRefs.current[index] = el }} onKeyDown={(event) => onTabKeyDown(event, index)} onClick={() => setTab(id)}><Icon size={23} aria-hidden="true" />{label}</button>)}
         </div>
+        <div className="nh-tabpanel" role="tabpanel" id={`nh-panel-${tab}`} aria-labelledby={`nh-tab-${tab}`} tabIndex={0}>
         {tab === 'map' && isAbbasabad && <button className="nh-map-switch" type="button" onClick={() => setShowLiveMap(!showLiveMap)}>
           {showScenario ? 'نمای زندهٔ اطلس' : 'نمای نمونهٔ طرح ۰۳'}
         </button>}
@@ -281,10 +295,19 @@ function Neighborhood() {
         </div>}
         {tab === 'stats' && <div className="nh-stats-view">
           <h3>توزیع خدمات محله</h3>
-          {categoryCounts.length ? <div className="nh-chart"><Bar data={{
-            labels: categoryCounts.map(c => c.label),
-            datasets: [{ label: 'تعداد', data: categoryCounts.map(c => c.count), backgroundColor: '#007681' }]
-          }} options={{ responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }} /></div> : <p>داده‌ای برای نمایش نمودار موجود نیست.</p>}
+          {categoryCounts.length ? <div className="nh-chart">
+            <div role="img" aria-label={'نمودار ستونی توزیع خدمات محله: ' + categoryCounts.map(c => `${c.label} ${c.count.toLocaleString('fa-IR')}`).join('، ')}>
+              <Bar data={{
+                labels: categoryCounts.map(c => c.label),
+                datasets: [{ label: 'تعداد', data: categoryCounts.map(c => c.count), backgroundColor: '#007681' }]
+              }} options={{ responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }} />
+            </div>
+            <table className="nh-sr">
+              <caption>توزیع خدمات محله</caption>
+              <thead><tr><th scope="col">خدمت</th><th scope="col">تعداد</th></tr></thead>
+              <tbody>{categoryCounts.map(c => <tr key={c.kind}><th scope="row">{c.label}</th><td>{c.count.toLocaleString('fa-IR')}</td></tr>)}</tbody>
+            </table>
+          </div> : <p>داده‌ای برای نمایش نمودار موجود نیست.</p>}
           <div className="nh-demographics">
             <h3>اطلاعات جمعیتی و هندسی</h3>
             <ul>
@@ -300,6 +323,7 @@ function Neighborhood() {
             <button type="button" onClick={() => { if (area) geoDownload(area) }}><FileJson size={18} /> خروجی GeoJSON</button>
           </div>
         </div>}
+        </div>
       </section>
 
       <aside className="nh-social nh-panel">
