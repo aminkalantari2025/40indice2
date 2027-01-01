@@ -4,7 +4,7 @@ import { Bar } from 'react-chartjs-2'
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js'
 import { Activity, AlertTriangle, BarChart3, Bell, BookOpen, Building2, ChevronLeft, ClipboardCheck, Database, FileJson, FileSpreadsheet, FolderPlus, HeartPulse, Landmark, Layers, List, MapPin, Network, Pencil, Printer, Search, UserRound } from 'lucide-react'
 import { AtlasMap } from '../components/AtlasMap'
-import { getDistrict, listCities, listDistricts } from '../lib/atlas.functions'
+import { getDistrict, listCities, listDistricts, listObservations, saveObservation } from '../lib/atlas.functions'
 import { createNeighborhoodIntervention } from '../lib/nexus.functions'
 import { initial } from '../lib/initial'
 import { download, geoDownload, reportFor } from '../lib/indicators'
@@ -61,6 +61,11 @@ function Neighborhood() {
   const [showLiveMap, setShowLiveMap] = useState(false)
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('map')
   const [interventionStatus, setInterventionStatus] = useState('')
+  const [showObsForm, setShowObsForm] = useState(false)
+  const [obsNote, setObsNote] = useState('')
+  const [obsCategory, setObsCategory] = useState('')
+  const [obsStatus, setObsStatus] = useState('')
+  const [observations, setObservations] = useState<{ id: string; note: string; category: string | null; createdAt: string }[]>([])
 
   useEffect(() => {
     let active = true
@@ -90,6 +95,15 @@ function Neighborhood() {
     getDistrict({ data: districtId }).then((result) => {
       if (active) setArea(result)
     }).catch(() => { if (active) setMapError(true) })
+    return () => { active = false }
+  }, [districtId])
+
+  useEffect(() => {
+    if (!districtId) return
+    let active = true
+    listObservations({ data: districtId }).then((result) => {
+      if (active) setObservations(result as any)
+    }).catch(() => { if (active) setObservations([]) })
     return () => { active = false }
   }, [districtId])
 
@@ -137,6 +151,32 @@ function Neighborhood() {
       setInterventionStatus(result.saved ? `مداخله ثبت شد: ${result.location}` : 'ثبت نشد')
     } catch {
       setInterventionStatus('خطا در ثبت مداخله')
+    }
+  }
+  async function submitObservation() {
+    if (!area || !districtId || !obsNote.trim()) return
+    setObsStatus('در حال ثبت...')
+    try {
+      const result = await saveObservation({
+        data: {
+          districtId,
+          districtName: area.name,
+          cityName: area.city,
+          category: obsCategory,
+          note: obsNote.trim(),
+        },
+      })
+      if (result.saved) {
+        setObsStatus('ثبت شد')
+        setObsNote('')
+        setObsCategory('')
+        const updated = await listObservations({ data: districtId })
+        setObservations(updated as any)
+      } else {
+        setObsStatus('ثبت نشد')
+      }
+    } catch {
+      setObsStatus('خطا در ثبت')
     }
   }
 
@@ -205,7 +245,19 @@ function Neighborhood() {
             <p>تعداد ثبت‌شده در اطلس: {count.toLocaleString('fa-IR')} نقطه. <small>· دادهٔ واقعی</small></p>
           </details>) : <p className="nh-map-message">دادهٔ خدمات برای این محله ثبت نشده است.</p>}
         </div>
-        <button type="button" className="nh-gold" disabled title="نیازمند مجوز"><Pencil /> ثبت مشاهده</button>
+        <button type="button" className="nh-gold" onClick={() => setShowObsForm((v) => !v)}><Pencil /> ثبت مشاهده</button>
+        {showObsForm && <form className="nh-obs-form" onSubmit={(e) => { e.preventDefault(); submitObservation() }}>
+          <label>دسته<select value={obsCategory} onChange={(e) => setObsCategory(e.target.value)}>
+            <option value="">—</option>
+            {Object.entries(categories).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select></label>
+          <label>مشاهده<textarea value={obsNote} onChange={(e) => setObsNote(e.target.value)} rows={3} required placeholder="شرح مشاهدهٔ محلی..." /></label>
+          <button type="submit" className="nh-gold">ثبت</button>
+          {obsStatus && <span role="status">{obsStatus}</span>}
+        </form>}
+        {observations.length > 0 && <details className="nh-obs-list"><summary>مشاهده‌های ثبت‌شده ({observations.length.toLocaleString('fa-IR')})</summary>
+          <ul>{observations.map((o) => <li key={o.id}><small>{new Date(o.createdAt).toLocaleString('fa-IR')}</small>{o.category && <em>{categories[o.category as keyof typeof categories]}</em>}<p>{o.note}</p></li>)}</ul>
+        </details>}
       </aside>
 
       <section className="nh-map nh-panel" aria-label="نمای محله">

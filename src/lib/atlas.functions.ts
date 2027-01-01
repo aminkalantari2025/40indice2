@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { eq, sql } from 'drizzle-orm'
-import { cities, districts } from '../../db/schema'
+import { cities, districts, neighborhoodObservations } from '../../db/schema'
+import { desc } from 'drizzle-orm'
 import type { Point } from './indicators'
 
 function cityKey(value:string) {
@@ -34,6 +35,56 @@ export const getCity = createServerFn({method:'GET'}).validator(cityKey).handler
   if (!city) throw Error('Missing city')
   return {id:0,city:city.name,name:city.name,geography:city.geography ? {...city.geography,cityId:city.id} : null}
 })
+
+interface ObservationInput {
+  districtId: number
+  districtName: string
+  cityName: string
+  category: string
+  note: string
+}
+
+function validateObservation(input: unknown): ObservationInput {
+  if (!input || typeof input !== 'object') throw new Error('Invalid input')
+  const v = input as Record<string, unknown>
+  const districtId = typeof v.districtId === 'number' && Number.isSafeInteger(v.districtId) && v.districtId > 0 ? v.districtId : 0
+  if (!districtId) throw new Error('Invalid district')
+  const districtName = typeof v.districtName === 'string' ? v.districtName.slice(0, 120) : ''
+  const cityName = typeof v.cityName === 'string' ? v.cityName.slice(0, 120) : ''
+  const category = typeof v.category === 'string' ? v.category.slice(0, 80) : ''
+  const note = typeof v.note === 'string' ? v.note.slice(0, 2000).trim() : ''
+  if (!note) throw new Error('Empty note')
+  return { districtId, districtName, cityName, category, note }
+}
+
+export const saveObservation = createServerFn({ method: 'POST' })
+  .validator(validateObservation)
+  .handler(async ({ data }) => {
+    const { db } = await import('../../db')
+    const id = `obs-${crypto.randomUUID()}`
+    await db.insert(neighborhoodObservations).values({
+      id,
+      districtId: data.districtId,
+      districtName: data.districtName,
+      cityName: data.cityName,
+      category: data.category || null,
+      note: data.note,
+      createdAt: new Date().toISOString(),
+    })
+    return { saved: true, id }
+  })
+
+export const listObservations = createServerFn({ method: 'POST' })
+  .validator((id: number) => {
+    if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid district')
+    return id
+  })
+  .handler(async ({ data }) => {
+    const { db } = await import('../../db')
+    return db.select().from(neighborhoodObservations)
+      .where(eq(neighborhoodObservations.districtId, data))
+      .orderBy(desc(neighborhoodObservations.createdAt))
+  })
 
 export const getDistrict = createServerFn({method:'GET'}).validator((id:number)=>{
   if (!Number.isSafeInteger(id)||id<1) throw Error('Invalid district')

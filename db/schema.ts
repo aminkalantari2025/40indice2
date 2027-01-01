@@ -148,6 +148,16 @@ export const nexusLearningMemory = pgTable('nexus_learning_memory', {
   humanApproval: text().notNull(),
 })
 
+export const neighborhoodObservations = pgTable('neighborhood_observations', {
+  id: text().primaryKey(),
+  districtId: integer('district_id').notNull(),
+  districtName: text('district_name').notNull(),
+  cityName: text('city_name').notNull(),
+  category: text(),
+  note: text().notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => [index('nh_obs_district').on(table.districtId)])
+
 export const nexusRuns = pgTable('nexus_runs', {
   id: text().primaryKey(),
   missionId: text('mission_id').notNull(),
