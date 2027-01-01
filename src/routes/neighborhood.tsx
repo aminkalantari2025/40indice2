@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { Bar } from 'react-chartjs-2'
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js'
-import { Accessibility, Activity, AlertTriangle, BarChart3, Bell, BookOpen, Building2, ChevronLeft, ClipboardCheck, Database, FileJson, FileSpreadsheet, FolderPlus, HandHeart, HeartPulse, Landmark, Layers, List, MapPin, Network, Pencil, Printer, Search, UserRound, UsersRound } from 'lucide-react'
+import { Activity, AlertTriangle, BarChart3, Bell, BookOpen, Building2, ChevronLeft, ClipboardCheck, Database, FileJson, FileSpreadsheet, FolderPlus, HeartPulse, Landmark, Layers, List, MapPin, Network, Pencil, Printer, Search, UserRound } from 'lucide-react'
 import { AtlasMap } from '../components/AtlasMap'
 import { getDistrict, listCities, listDistricts } from '../lib/atlas.functions'
 import { initial } from '../lib/initial'
@@ -19,16 +19,6 @@ export const Route = createFileRoute('/neighborhood')({
 
 const abbasabad = { cityId: '1000004001105', districtId: 9914 }
 
-const actors = [
-  { title: 'شورای محله', icon: UsersRound, x: 50, y: 15 },
-  { title: 'خیریه محلی', icon: HandHeart, x: 80, y: 27 },
-  { title: 'مدرسه محله', icon: BookOpen, x: 88, y: 57 },
-  { title: 'مسجد محله', icon: Landmark, x: 75, y: 84 },
-  { title: 'کانون بازنشستگان', icon: Accessibility, x: 25, y: 84 },
-  { title: 'شهرداری', icon: Building2, x: 12, y: 57 },
-  { title: 'خانه سالمندان', icon: UsersRound, x: 20, y: 27 },
-]
-
 const tabs = [
   { id: 'map', title: 'نقشه محله', icon: MapPin },
   { id: 'network', title: 'شبکه روابط', icon: Network },
@@ -40,15 +30,21 @@ function SampleBadge() {
   return <span className="nh-sample"><Database size={20} /> داده‌های نمونه</span>
 }
 
-function SocialNetwork() {
-  return <div className="nh-network" role="img" aria-label="شبکهٔ نمونهٔ مرکز سلامت با شورای محله، خیریه، مدرسه، مسجد، کانون بازنشستگان، شهرداری و خانهٔ سالمندان">
+function SocialNetwork({ counts }: { counts: { label: string; count: number }[] }) {
+  const top = counts.slice(0, 8)
+  const nodes = top.map((item, index) => {
+    const angle = (index / Math.max(top.length, 1)) * Math.PI * 2 - Math.PI / 2
+    const radius = 38
+    return { ...item, x: 50 + radius * Math.cos(angle), y: 55 + radius * Math.sin(angle) }
+  })
+  return <div className="nh-network" role="img" aria-label="شبکهٔ خدمات محله بر اساس دادهٔ واقعی اطلس">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {actors.map(({ title, x, y }) => <line key={title} x1="50" y1="55" x2={x} y2={y} />)}
+      {nodes.map(({ label, x, y }) => <line key={label} x1="50" y1="55" x2={x} y2={y} />)}
     </svg>
-    {actors.map(({ title, icon: Icon, x, y }) => <div className="nh-node" key={title} style={{ left: x + '%', top: y + '%' }}>
-      <Icon size={26} />{title}
+    {nodes.map(({ label, count, x, y }) => <div className="nh-node" key={label} style={{ left: x + '%', top: y + '%' }}>
+      <span className="nh-node-count">{count.toLocaleString('fa-IR')}</span>{label}
     </div>)}
-    <div className="nh-node nh-node-center"><Building2 size={34} />مرکز سلامت</div>
+    <div className="nh-node nh-node-center"><Building2 size={34} />محله</div>
   </div>
 }
 
@@ -202,7 +198,7 @@ function Neighborhood() {
         {tab === 'map' && !showScenario && <div className="nh-map-body">
           {area?.geography ? <AtlasMap area={area} highlight="health" /> : <p role="status" className="nh-map-message">{mapError || entryStatus === 'error' ? 'دریافت نقشه از اطلس ممکن نشد.' : entryStatus === 'ready' && !districtId ? 'محله‌ای برای این شهر ثبت نشده است.' : area ? 'مختصات این محله در اطلس ثبت نشده است.' : 'در حال دریافت نقشهٔ محله…'}</p>}
         </div>}
-        {tab === 'network' && <div className="nh-network-view"><SampleBadge /><SocialNetwork /></div>}
+        {tab === 'network' && <div className="nh-network-view"><SampleBadge /><SocialNetwork counts={categoryCounts.map(c => ({ label: c.label, count: c.count }))} /></div>}
         {tab === 'list' && <div className="nh-place-list">
           <h3>مکان‌های ثبت‌شده در اطلس</h3>
           {places.length ? <ul>{places.map(([kind, name, lon, lat], index) => <li key={index}>{name || 'بدون نام'} <small>{categories[kind]}</small><a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`} target="_blank" rel="noreferrer" aria-label={'مشاهدهٔ ' + (name || categories[kind]) + ' روی نقشه'}><MapPin size={17} /></a></li>)}</ul> : <p>مکانی برای نمایش در فهرست موجود نیست.</p>}
@@ -232,7 +228,7 @@ function Neighborhood() {
 
       <aside className="nh-social nh-panel">
         <h2><Network /> شبکه اجتماعی محله</h2>
-        <SocialNetwork />
+        <SocialNetwork counts={categoryCounts.map(c => ({ label: c.label, count: c.count }))} />
         <div className="nh-health">
           <div className="nh-health-title"><Building2 size={27} /><h3>مرکز سلامت</h3><span>نیازمند تأیید</span></div>
           <p>نوع: مرکز خدمات سلامت محله</p>
